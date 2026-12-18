@@ -109,14 +109,14 @@ function authErr(e){const m=String(e?.message||'').toLowerCase();
 
 /* ===== ARQUIVOS DO BANCO → CARTÕES ===== */
 function fromDb(r,au){const h=Math.abs(hash(r.id));return {id:r.id,t:r.title,cat:r.category,fmt:r.format,pro:r.is_premium,com:r.source==='comunidade',
- aut:r.source==='comunidade'?'@'+(au[r.author_id]||'criador'):'Equipe PSD Brasil',big:r.title.split(/\s+/)[0],sub:r.category,lay:[0,1,3,2][h%4],pal:h%PAL.length,ra:'4/5',
+ aut:r.source==='comunidade'?'@'+(au[r.author_id]?.display||'criador'):'Equipe PSD Brasil',handle:au[r.author_id]?.handle||'',big:r.title.split(/\s+/)[0],sub:r.category,lay:[0,1,3,2][h%4],pal:h%PAL.length,ra:'4/5',
  dl:r.downloads,size:Math.max(.1,+(r.size_bytes/1048576).toFixed(1)),date:-new Date(r.created_at).getTime(),prev:pubUrl(r.preview_path),status:r.status,author_id:r.author_id}}
 async function loadCatalog(){if(!sb)return;
  const {data,error}=await sb.from('files').select('*').eq('status','publicado').order('downloads',{ascending:false}).limit(1000);
  if(error||!data)return;
  if(!data.length){FILES=DEMO.slice();REAL=false;return}
  const ids=[...new Set(data.map(r=>r.author_id).filter(Boolean))],au={};
- if(ids.length){const {data:a}=await sb.from('authors').select('id,display').in('id',ids);(a||[]).forEach(x=>au[x.id]=x.display)}
+ if(ids.length){const {data:a}=await sb.from('authors').select('id,display,handle').in('id',ids);(a||[]).forEach(x=>au[x.id]=x)}
  FILES=data.map(r=>fromDb(r,au));REAL=true}
 async function loadUser(session){
  if(!session){Object.assign(S,{user:null,usage:null,drive:[],favs:[],got:[]});return}
@@ -124,7 +124,7 @@ async function loadUser(session){
  const [p,u,d,f,g]=await Promise.all([sb.from('profiles').select('*').eq('id',id).maybeSingle(),sb.rpc('my_usage'),
   sb.from('drive_items').select('*').order('created_at',{ascending:false}),sb.from('favorites').select('file_id'),
   sb.from('downloads').select('file_id').order('created_at',{ascending:false}).limit(300)]);
- S.user={id,email:session.user.email,name:p.data?.name||session.user.email.split('@')[0],role:p.data?.role||'Designer',created_at:p.data?.created_at||session.user.created_at,plan:'gratis',credits:0,is_admin:false};
+ const pd=p.data||{};S.user={id,email:session.user.email,name:pd.name||session.user.email.split('@')[0],role:pd.role||'Designer',created_at:pd.created_at||session.user.created_at,handle:pd.handle||'',bio:pd.bio||'',location:pd.location||'',avatar_path:pd.avatar_path||null,banner_path:pd.banner_path||null,links:pd.links||{},plan:'gratis',credits:0,is_admin:false};
  S.usage=u.data||null;if(S.usage){S.user.plan=S.usage.plan;S.user.credits=S.usage.credits;S.user.is_admin=!!S.usage.is_admin}
  S.drive=(d.data||[]).map(x=>({...x,th:pubUrl(x.thumb_path)}));S.favs=(f.data||[]).map(x=>x.file_id);S.got=[...new Set((g.data||[]).map(x=>x.file_id))]}
 
@@ -138,37 +138,47 @@ const inner=[`<i class="gl"></i><small>${s}</small><b>${B}</b>${f.fmt?`<em>${f.f
 `<div class="dv"><i>${B}</i></div><small>${s}</small>`,
 `<b>Aa</b><small>${B}</small><code>ABCDEFG abcdefg 0123</code>`][f.lay];
 return `<div class="th l${f.lay}" style="${st}">${inner}</div>`}
+const autor=f=>f.com?(f.handle?`<a class="au" href="#@${esc(f.handle)}" data-close>@${esc(f.handle)}</a>`:esc(f.aut)):'<span class="vf">✔</span> Equipe PSD Brasil';
 const lic=f=>f.pro?`<span class="tag pro">${ic('crown')}Premium</span>`:`<span class="tag free">Grátis</span>`;
-function card(f){return `<article class="card" data-id="${esc(f.id)}" tabindex="0"><div style="position:relative"><span class="lic">${lic(f)}</span>${th(f)}</div><div class="cm"><h3>${esc(f.t)}</h3><div class="tg"><span class="tag fmt">${esc(f.fmt)}</span><span class="tag fmt">${esc(f.cat)}</span></div><div class="row"><span>${f.com?esc(f.aut):'<span class="vf">✔</span> Equipe PSD Brasil'}</span><span>${ic('dl')} ${nf(f.dl)}</span></div></div></article>`}
+function card(f){return `<article class="card" data-id="${esc(f.id)}" tabindex="0"><div style="position:relative"><span class="lic">${lic(f)}</span>${th(f)}</div><div class="cm"><h3>${esc(f.t)}</h3><div class="tg"><span class="tag fmt">${esc(f.fmt)}</span><span class="tag fmt">${esc(f.cat)}</span></div><div class="row"><span>${autor(f)}</span><span>${ic('dl')} ${nf(f.dl)}</span></div></div></article>`}
 const demoNote=()=>REAL?'':'<p class="demo">Arquivos de exemplo: os arquivos reais aparecem aqui assim que a equipe publicar.</p>';
 
 /* ===== HEADER ===== */
+const pubPerfil=p=>p&&sb?sb.storage.from('perfis').getPublicUrl(p).data.publicUrl:'';
+const initial=n=>esc((n||'?').trim()[0]?.toUpperCase()||'?');
 function renderActs(){const u=U(),a=$('#acts');if(!u){a.innerHTML=`<a class="btn gh hide-lg" href="#planos">Ver planos</a><a class="btn" href="#entrar">Entrar</a><a class="btn go hide-md" href="#cadastrar">Cadastre-se grátis</a>`;return}
-const p=planOf(u.plan);a.innerHTML=`${u.is_admin?`<a class="btn sm hide-md" href="#admin">Admin</a>`:''}${u.plan==='gratis'?`<a class="btn ye sm hide-md" href="#planos">${ic('crown')}Seja Premium</a>`:`<span class="pbadge pro hide-md">${esc(p.n)}</span>`}<a class="btn sm hide-md" href="#drive">${ic('up')}Enviar</a><a class="av" href="#conta" aria-label="Minha conta">${esc((u.name||'?').trim()[0]?.toUpperCase()||'?')}</a>`}
+const p=planOf(u.plan),av=u.avatar_path?` style="background:center/cover url('${esc(pubPerfil(u.avatar_path))}');color:transparent"`:'';
+a.innerHTML=`${u.is_admin?`<a class="btn sm hide-md" href="#admin">Admin</a>`:''}${u.plan==='gratis'?`<a class="btn ye sm hide-md" href="#planos">${ic('crown')}Seja Premium</a>`:`<span class="pbadge pro hide-md">${esc(p.n)}</span>`}<a class="btn sm hide-md" href="#enviar">${ic('up')}Enviar</a><a class="av" href="#conta" aria-label="Minha conta"${av}>${initial(u.name)}</a>`}
 $('#burger').onclick=()=>$('#nav').classList.toggle('open');
 const goSearch=(q,f)=>{F.q=q||'';if(f!==undefined)F.fmt=f?[f]:[];if(location.hash==='#arquivos')render();else location.hash='arquivos'};
 $('#hsearch').onsubmit=e=>{e.preventDefault();goSearch($('#hq').value,$('#hf').value)};
 $('#msearch').onsubmit=e=>{e.preventDefault();goSearch($('#mq').value)};
 
 /* ===== HOME ===== */
+const PSDEMO=[[0,'flyer-culto-jovens.psd',['Título JOVENS','Data e horário','Selo PSD editável','Luz de fundo','Fundo']],[1,'natal-em-familia.psd',['Título NATAL','Faixa diagonal','Cantata 24/12','Brilho','Fundo']],[2,'reveillon-2027.psd',['Título 2027','Réveillon','Selo PSD editável','Brilho dourado','Fundo']],[3,'agenda-turne-verao.psd',['Título AGENDA','Turnê de verão','Moldura','Fundo']],[4,'mockup-camiseta.psd',['Sua arte aqui','Camiseta','Sombra','Fundo']]];
+const TOOLSVG=['<path d="M5 3l14 8-6 2-2 6z"/>','<rect x="4" y="4" width="16" height="16" stroke-dasharray="3 2"/>','<path d="M6 3v13h13M3 6h13v13"/>','<path d="M4 20l6-6m3-9 6 6-7 7-6-6z"/>','<path d="M5 6V4h14v2M12 4v16M9 20h6"/>','<path d="M12 3l3 6-3 12-3-12zM12 13v2"/>','<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'];
+const eye='<svg class="ey" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+function psLayers(d){const f=DEMO[d[0]],p=PAL[f.pal];return d[2].map((n,j)=>`<div class="ly${j===0?' on':''}">${eye}<b style="background:${j===0?'#3a4356':j===d[2].length-1?p[0]:p[j%2?1:3]}">${j===0?'T':''}</b><span>${esc(n)}</span></div>`).join('')}
+let psI=0,psT=null;
+function renderPS(){const d=PSDEMO[psI],box=$('#ps');if(!box)return;
+box.innerHTML=`<div class="ptop"><span class="ico">Ps</span><span class="tab" id="pstab">${d[1]} @ 66,7% (RGB/8)</span></div><div class="tools">${TOOLSVG.map((t,i)=>`<span class="${i===1?'on':''}"><svg viewBox="0 0 24 24">${t}</svg></span>`).join('')}<div class="sw2"><i></i><i></i></div></div><div class="cv"><i class="gd"></i><i class="gd h"></i><div class="art" id="psart">${th(DEMO[d[0]],'4/5')}<i class="sl"></i></div><svg class="cur" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z" fill="#fff" stroke="#0b1220" stroke-width="1.4" stroke-linejoin="round"/></svg></div><div class="lay"><h5>Camadas <span class="mu">100%</span></h5><div id="psly">${psLayers(d)}</div><div class="pal"><span>Paleta PSD Brasil</span><div>${['#0fbf5c','#ffd21f','#0d2a8a','#31a8ff','#ffffff'].map(c=>`<i style="background:${c}"></i>`).join('')}</div></div></div><div class="pst"><span>66,67%</span><span>1080 × 1350 px · 72 ppi</span><span class="hide-md">RGB/8</span></div>`;
+if(psT||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+psT=setInterval(()=>{const art=$('#psart');if(!art||!$('[data-view=inicio]').classList.contains('on')||document.hidden)return;art.classList.add('out');
+ setTimeout(()=>{psI=(psI+1)%PSDEMO.length;const d=PSDEMO[psI];art.innerHTML=th(DEMO[d[0]],'4/5')+'<i class="sl"></i>';$('#pstab').textContent=`${d[1]} @ 66,7% (RGB/8)`;$('#psly').innerHTML=psLayers(d);art.classList.remove('out')},450)},3800)}
 function renderHome(){
 $('#trend').innerHTML=TREND.map(t=>`<a href="#arquivos" data-q="${t}">${t}</a>`).join('');
-const pool=FILES.length>=9?FILES:DEMO;
-const cols=[0,1,2].map(c=>pool.filter((f,i)=>i%3===c).slice(0,8));
-$('#wall').innerHTML=cols.map(c=>`<div class="col">${[...c,...c].map(f=>th(f)).join('')}</div>`).join('');
+renderPS();
 const feat=FILES.slice(0,12);
 $('#home').innerHTML=`
 <div class="sec"><div class="wrap"><div class="sh"><div><h2>Categorias</h2><p>Do flyer de culto ao mockup de embalagem: encontre o arquivo certo e edite no Photoshop.</p></div><a class="btn" href="#arquivos">Ver todos os arquivos ${ic('arrow')}</a></div>
 <div class="cats">${CATS.map(c=>{const n=REAL?FILES.filter(f=>f.cat===c[0]).length:0;return `<a class="cat" href="#arquivos" data-cat="${esc(c[0])}">${th({big:c[0].split(' ')[0],sub:'',cat:c[0],fmt:'',pal:c[2],lay:c[3]===4?0:c[3],ra:''},'16/10')}<div class="n"><strong>${esc(c[0])}</strong><span>${REAL?nf(n)+' arquivos':'Em breve'}</span></div></a>`}).join('')}</div></div></div>
 <div class="sec alt"><div class="wrap"><div class="sh"><div><h2>Em destaque</h2><p>Os arquivos mais baixados da equipe e da comunidade.</p></div><div class="chips" id="hchips">${['Todos','Grátis','Premium','Comunidade'].map((c,i)=>`<button class="chip${i?'':' on'}" data-hf="${i}">${c}</button>`).join('')}</div></div>${demoNote()}<div class="grid" id="hgrid">${feat.map(card).join('')}</div><div style="text-align:center;margin-top:10px"><a class="btn pri" href="#arquivos">Explorar todos os arquivos</a></div></div></div>
-<div class="sec"><div class="wrap band2"><div><span class="tag fmt">${ic('spark')}Agentes de IA</span><h2 style="margin-top:14px">Uma equipe de IA trabalhando junto com você</h2><p class="mu" style="font-size:17px">Legendas, briefings, prompts e paletas em segundos — e, em breve, flyers em PSD com camadas, recortes e mockups automáticos. Cada plano vem com créditos de IA todo mês.</p><ul><li>${ic('check')}Escreve legendas e textos para posts</li><li>${ic('check')}Organiza o pedido do cliente em briefing</li><li>${ic('check')}Cria prompts e paletas para a sua arte</li></ul><a class="btn pri" href="#agentes">Experimentar os agentes</a></div>
-<div class="chat"><div class="msg u">Preciso de um flyer para o culto de jovens de sábado, tema "Raízes", 19h30.</div><div class="msg a">Montei 3 direções para você. Escolha uma para eu abrir o PSD com as camadas:</div><div class="outs">${[DEMO[0],DEMO[30],DEMO[11]].map(f=>th({...f,big:'Raízes',sub:'Sábado 19h30'},'4/5')).join('')}</div></div></div></div>
-<div class="sec alt"><div class="wrap"><div class="sh"><div><h2>Envie seus PSDs para a comunidade</h2><p>Guarde seus arquivos no Drive e publique os melhores para outros designers baixarem.</p></div><a class="btn go" href="#drive">${ic('up')}Enviar arquivo</a></div>
-<div class="steps"><div class="st">${ic('up')}<h3>Envie para o seu Drive</h3><p>Arraste PSDs, PNGs, fontes e mockups. Seus arquivos ficam organizados e privados.</p></div><div class="st">${ic('users')}<h3>Publique na comunidade</h3><p>Escolha título, categoria e se o arquivo é grátis ou Premium. A equipe revisa antes de publicar.</p></div><div class="st">${ic('crown')}<h3>Ganhe destaque</h3><p>Seu @ aparece em cada arquivo que você publica e os mais baixados entram nas vitrines da home.</p></div></div></div></div>
-<div class="sec"><div class="wrap band2"><div class="bf" style="border-radius:16px;padding-bottom:10px"><div class="dots"><i></i><i></i><i></i></div>${siteThumb(SITES[2])}</div><div><span class="tag fmt">${ic('globe')}Sites</span><h2 style="margin-top:14px">Modelos de sites prontos para editar</h2><p class="mu" style="font-size:17px">Portfólio, site de igreja, landing page de evento, link na bio e cardápio digital. Escolha um modelo, troque textos e cores e entregue para o cliente.</p><a class="btn pri" href="#sites" style="margin-top:12px">Ver modelos de sites</a></div></div></div>
-<div class="sec alt"><div class="wrap"><div class="sh"><div><h2>Escolha seu plano</h2><p>Comece grátis e faça upgrade quando precisar de mais downloads, créditos de IA e espaço no Drive.</p></div><a class="btn" href="#planos">Comparar planos</a></div>${plansHTML()}</div></div>
-<div class="sec"><div class="wrap"><h2 style="margin-bottom:12px">Perguntas frequentes</h2><div class="faq">${FAQ.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div></div></div>
-<div class="sec" style="padding-top:0"><div class="wrap"><div class="cta"><h2>Crie sua conta grátis e comece a baixar hoje</h2><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn go" href="#cadastrar">Criar conta grátis</a><a class="btn" href="#planos">Ver planos</a></div></div></div></div>`;
+<div class="sec"><div class="wrap"><div class="sh"><div><h2>Envie seus PSDs para a comunidade</h2><p>Guarde seus arquivos no Drive e publique os melhores para outros designers baixarem.</p></div><a class="btn go" href="#enviar">${ic('up')}Enviar arquivos</a></div>
+<div class="steps"><div class="st">${ic('up')}<h3>Envie para o seu Drive</h3><p>Arraste PSDs, PNGs, fontes e mockups. Seus arquivos ficam organizados e privados.</p></div><div class="st">${ic('users')}<h3>Publique na comunidade</h3><p>Escolha título, categoria e se o arquivo é grátis ou Premium. A equipe revisa antes de publicar.</p></div><div class="st">${ic('user')}<h3>Mostre seu perfil</h3><p>Foto, banner, bio e seus links de contato numa página com todos os arquivos que você publicou.</p></div></div></div></div>
+<div class="sec alt"><div class="wrap band2"><div><span class="soonb">${ic('lock')}Em breve</span><h2 style="margin-top:14px">Agentes de IA e modelos de sites</h2><p class="mu" style="font-size:17px">Estamos preparando agentes que escrevem legendas, organizam briefings e criam paletas, e modelos de sites prontos para editar e entregar ao cliente.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn" href="#agentes">Agentes de IA</a><a class="btn" href="#sites">Modelos de sites</a></div></div><div class="bf" style="border-radius:16px;padding-bottom:10px"><div class="dots"><i></i><i></i><i></i></div>${siteThumb(SITES[2])}</div></div></div>
+<div class="sec"><div class="wrap"><div class="sh"><div><h2>Escolha seu plano</h2><p>Comece grátis e faça upgrade quando precisar de mais downloads, créditos de IA e espaço no Drive.</p></div><a class="btn" href="#planos">Comparar planos</a></div>${plansHTML()}</div></div>
+<div class="sec alt"><div class="wrap"><h2 style="margin-bottom:12px">Perguntas frequentes</h2><div class="faq">${FAQ.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div></div></div>
+<div class="sec"><div class="wrap"><div class="cta"><h2>Crie sua conta grátis e comece a baixar hoje</h2><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn go" href="#cadastrar">Criar conta grátis</a><a class="btn" href="#planos">Ver planos</a></div></div></div></div>`;
 $('#hchips').onclick=e=>{const b=e.target.closest('[data-hf]');if(!b)return;$$('#hchips .chip').forEach(c=>c.classList.toggle('on',c===b));const k=+b.dataset.hf;const l=FILES.filter(f=>k===0||(k===1&&!f.pro)||(k===2&&f.pro)||(k===3&&f.com)).slice(0,12);$('#hgrid').innerHTML=l.length?l.map(card).join(''):'<div class="empty">Nada por aqui ainda.</div>'}}
 
 /* ===== PLANOS ===== */
@@ -208,7 +218,7 @@ else if(f.demo){act=`<button class="btn w100" disabled>Arquivo de exemplo</butto
 else if(f.pro&&!S.usage?.premium_access&&f.author_id!==u.id){act=`<button class="btn ye w100" data-goplans>${ic('crown')}Assine para baixar — a partir de R$ 34,90</button>`;note=`<div class="note">Este é um arquivo Premium. No plano Grátis você baixa só arquivos marcados como Grátis.</div>`}
 else{const left=lim-dlUsed(),again=S.got.includes(id);act=(left>0||again)?`<button class="btn pri w100" data-dl="${esc(id)}">${ic('dl')}Baixar arquivo</button>`:`<button class="btn w100" disabled>Limite diário atingido</button>`;note=`<div class="lim">${Math.max(0,left)} de ${lim} downloads restantes hoje${again?' · baixar de novo em 24h não conta':''}</div>`}
 modal(`<div class="dg"><div class="pv">${th(f)}</div><div class="inf"><div style="display:flex;gap:8px;flex-wrap:wrap">${lic(f)}<span class="tag fmt">${esc(f.fmt)}</span></div><h2 style="margin-top:12px">${esc(f.t)}</h2>
-<dl class="kv"><dt>Enviado por</dt><dd>${f.com?esc(f.aut):'<span class="vf">✔</span> Equipe PSD Brasil'}</dd><dt>Categoria</dt><dd>${esc(f.cat)}</dd><dt>Formato</dt><dd>${f.fmt==='PSD'?'Photoshop (.psd) com camadas':f.fmt==='Vídeo'?'Template de vídeo':esc(f.fmt)}</dd><dt>Tamanho</dt><dd>${String(f.size).replace('.',',')} MB</dd><dt>Downloads</dt><dd>${nf(f.dl)}</dd><dt>Licença</dt><dd>Uso pessoal e comercial</dd></dl>
+<dl class="kv"><dt>Enviado por</dt><dd>${autor(f)}</dd><dt>Categoria</dt><dd>${esc(f.cat)}</dd><dt>Formato</dt><dd>${f.fmt==='PSD'?'Photoshop (.psd) com camadas':f.fmt==='Vídeo'?'Template de vídeo':esc(f.fmt)}</dd><dt>Tamanho</dt><dd>${String(f.size).replace('.',',')} MB</dd><dt>Downloads</dt><dd>${nf(f.dl)}</dd><dt>Licença</dt><dd>Uso pessoal e comercial</dd></dl>
 ${act}${note}<button class="btn gh w100" style="margin-top:10px" data-fav="${esc(id)}">${ic('heart')}${fav?'Remover dos favoritos':'Salvar nos favoritos'}</button></div></div>`)}
 async function doDownload(id){const f=FILES.find(x=>x.id===id);const b=$('[data-dl]');if(b){b.disabled=true;b.textContent='Preparando…'}
  const {data,error}=await sb.rpc('register_download',{p_file:id});
@@ -248,31 +258,12 @@ const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 function newPassModal(){modal(`<h2 style="font-size:24px;padding-right:40px">Criar nova senha</h2><form id="fnew" novalidate><div class="fl" style="margin-top:16px"><label for="np">Nova senha</label><input class="in" id="np" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></div><div class="err" id="nerr" role="alert"></div><button class="btn pri w100">Salvar nova senha</button></form>`,1)}
 
 /* ===== AGENTES ===== */
-let AG='legenda',busy=false;
-function renderAgentes(){const u=U(),a=AGENTS.find(x=>x.id===AG);
-$('[data-view=agentes]').innerHTML=`<div class="wrap pg"><div class="ph"><div><h1>Agentes de IA</h1><p>Escolha um agente, descreva o que precisa e receba o resultado na hora. Cada geração usa créditos de IA do seu plano.</p></div>${u?`<span class="pbadge" id="credb">${ic('spark')} ${nf(u.credits)} créditos</span>`:''}</div>
-<div class="ag">${AGENTS.map(x=>`<button class="agc${x.id===AG?' on':''}" data-ag="${x.id}"><span class="ic" style="background:${x.col}">${ic('spark')}</span><h3>${x.n}</h3><p>${x.d}</p><span class="ft"><span>${x.c} crédito${x.c>1?'s':''}</span>${x.live?'<span class="vf">Disponível</span>':'<span class="soon">Em breve</span>'}</span></button>`).join('')}</div>
-<div class="ws"><form class="wsp" id="agf"><h3>${a.n}</h3><p class="mu" style="margin:0 0 14px;font-size:15px">${a.d}</p>${a.live?`<div class="fl"><label for="agi">O que você precisa?</label><textarea class="in" id="agi" placeholder="${esc(a.ph)}" maxlength="4000"></textarea></div><button class="btn pri w100" id="agb">${ic('spark')}Gerar · ${a.c} crédito${a.c>1?'s':''}</button>${u?'':'<p class="mu" style="font-size:14px">Entre ou crie sua conta grátis para usar (20 créditos por mês no plano Grátis).</p>'}`:`<div class="note">Este agente está em desenvolvimento e chega nas próximas atualizações do PSD Brasil.</div>`}</form>
-<div class="wsp"><h3>Resultado</h3><div id="agout" class="res mu">O resultado aparece aqui.</div></div></div></div>`}
-async function runAgent(){const u=U();if(!u){location.hash='entrar';return}if(busy)return;const a=AGENTS.find(x=>x.id===AG),inp=$('#agi').value.trim(),out=$('#agout');
-if(!inp){out.textContent='Escreva o que você precisa no campo ao lado.';return}
-if(u.credits<a.c){out.innerHTML=`Seus créditos de IA acabaram este mês. <a class="lnk" href="#planos">Ver planos</a>`;return}
-busy=true;$('#agb').disabled=true;out.classList.remove('mu');out.textContent='Gerando…';
-try{const {data,error}=await sb.functions.invoke('agente',{body:{agent:AG,input:inp}});
- if(error){let code='';try{code=(await error.context.json()).error}catch(e){}
-  out.textContent=code==='ia_off'?'Os agentes de IA estão sendo ativados. Volte em breve.':code==='no_credits'?'Seus créditos de IA acabaram este mês.':code==='login_required'?'Entre de novo na sua conta.':'Não foi possível gerar agora. Seus créditos não foram gastos. Tente de novo.';return}
- if(AG==='paleta'){const r=data.result||{};const cs=(Array.isArray(r.cores)?r.cores:[]).slice(0,5).filter(c=>/^#[0-9a-f]{6}$/i.test(c.hex));
-  out.innerHTML=`<b>${esc(r.nome||'Paleta')}</b><div class="sw">${cs.map(c=>`<div><i style="background:${c.hex}"></i><p><b>${esc(c.hex.toUpperCase())}</b><br>${esc(c.nome||'')}<br><span class="mu">${esc(c.uso||'')}</span></p></div>`).join('')}</div>`}
- else out.textContent=String(data.result||'');
- if(typeof data.credits==='number'){u.credits=data.credits;if(S.usage)S.usage.credits=data.credits;const b=$('#credb');if(b)b.innerHTML=`${ic('spark')} ${nf(u.credits)} créditos`}}
-catch(e){out.textContent='Não foi possível gerar agora. Tente de novo.'}
-finally{busy=false;const b=$('#agb');if(b)b.disabled=false}}
+function lockPage(view,t,d,items){$(`[data-view=${view}]`).innerHTML=`<div class="wrap pg"><div class="lock"><div class="lki">${ic('lock')}</div><span class="soonb">${ic('lock')}Em breve</span><h1 style="margin-top:14px">${t}</h1><p>${d}</p><div class="chips">${items.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn pri" href="#arquivos">Explorar arquivos</a><a class="btn" href="#drive">Meu Drive</a></div></div></div>`}
+function renderAgentes(){lockPage('agentes','Agentes de IA','Estamos preparando agentes que escrevem legendas, organizam briefings, criam prompts e paletas e, depois, flyers em PSD com camadas. Cada plano já inclui créditos de IA para quando eles chegarem.',AGENTS.map(a=>a.n))}
 
 /* ===== SITES ===== */
 function siteThumb(s){const p=PAL[s.pal];return `<div class="sp" style="background:linear-gradient(160deg,${p[0]},color-mix(in srgb,${p[0]} 60%,#000));color:${p[2]}"><div class="nv"><b>${esc(s.nv)}</b><span>início · sobre · contato</span></div><div class="bd2"><div><b>${esc(s.b)}</b><i></i><i style="width:40%"></i></div><div class="pic" style="background:radial-gradient(circle at 60% 35%,${p[3]},${p[1]} 60%)"></div></div><div class="rw"><i></i><i></i><i></i><i></i></div></div>`}
-function renderSites(){$('[data-view=sites]').innerHTML=`<div class="wrap pg"><div class="ph"><div><h1>Sites</h1><p>Modelos de sites prontos para designers entregarem aos clientes — ou para montar o seu próprio portfólio.</p></div></div>
-<div class="sg">${SITES.map((s,i)=>`<div class="sc"><div class="bf"><div class="dots"><i></i><i></i><i></i></div>${siteThumb(s)}</div><div class="cm"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>${s.n}</h3>${s.pro?`<span class="tag pro">${ic('crown')}Premium</span>`:'<span class="tag free">Grátis</span>'}</div><p class="mu" style="font-size:14px;margin:6px 0 12px">${s.d}</p><button class="btn sm w100" data-site="${i}">Usar este modelo</button></div></div>`).join('')}</div>
-<div class="cta" style="margin-top:48px"><div><h2>Seu portfólio no PSD Brasil</h2><p class="mu" style="margin:10px 0 0">Todo criador vai ganhar uma página pública com os arquivos que publicou na comunidade.</p></div><a class="btn go" href="${U()?'#drive':'#cadastrar'}">${U()?'Publicar meus arquivos':'Criar minha conta'}</a></div></div>`}
+function renderSites(){lockPage('sites','Modelos de sites','Portfólio, site de igreja, landing page de evento, link na bio, cardápio digital e página de vendas, prontos para editar e entregar ao cliente.',SITES.map(s=>s.n))}
 
 /* ===== DRIVE ===== */
 let DT='up';
@@ -282,29 +273,15 @@ const us=S.usage||{drive_used:0,drive_bytes:1073741824,daily_downloads:3,ai_cred
 const list=DT==='up'?S.drive:DT==='dl'?S.got.map(id=>FILES.find(f=>f.id===id)).filter(Boolean):S.favs.map(id=>FILES.find(f=>f.id===id)).filter(Boolean);
 v.innerHTML=`<div class="wrap pg"><div class="ph"><div><h1>Meu Drive</h1><p>Olá, ${esc(u.name.split(' ')[0])}. Guarde seus arquivos e publique os melhores na comunidade.</p></div><span class="pbadge${u.plan==='gratis'?'':' pro'}">${esc(p.n)}</span></div>
 <div class="qt"><div class="qc"><span>Espaço usado</span><b>${fsz(used)} <small class="mu" style="font-size:15px">de ${fsz(cap)}</small></b><div class="bar"><i style="width:${Math.min(100,used/cap*100).toFixed(1)}%"></i></div></div><div class="qc"><span>Downloads hoje</span><b>${dlUsed()} <small class="mu" style="font-size:15px">de ${us.daily_downloads}</small></b><div class="bar"><i style="width:${Math.min(100,dlUsed()/us.daily_downloads*100)}%"></i></div></div><div class="qc"><span>Créditos de IA</span><b>${nf(u.credits)} <small class="mu" style="font-size:15px">de ${nf(us.ai_credits)}</small></b><div class="bar"><i style="width:${Math.min(100,u.credits/us.ai_credits*100)}%"></i></div></div></div>
-<label class="dz" id="dz" for="fin">${ic('up')}<b>Arraste seus arquivos aqui</b><span class="mu">ou clique para escolher · PSD, PNG, JPG, AI, fontes, mockups · até ${fsz(maxf)} por arquivo</span><input type="file" id="fin" multiple hidden></label>
-<div id="upst" class="lim" role="status"></div>
+<div class="dz" id="dz" style="display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;flex-wrap:wrap;padding:22px 24px"><div><b style="margin:0 0 4px">Enviar novos arquivos</b><span class="mu">Arraste aqui ou abra a página de envio · até ${fsz(maxf)} por arquivo</span></div><a class="btn pri" href="#enviar">${ic('up')}Enviar arquivos</a></div>
 <div class="tabs" role="tablist">${[['up','Meus uploads',S.drive.length],['dl','Baixados',S.got.length],['fav','Favoritos',S.favs.length]].map(t=>`<button role="tab" class="${DT===t[0]?'on':''}" data-dt="${t[0]}">${t[1]} (${t[2]})</button>`).join('')}</div>
 ${DT==='up'?`<div class="fl2">${list.length?list.map(f=>`<div class="fr2"><div class="tn" ${f.th?`style="background-image:url('${esc(f.th)}')"`:''}>${f.th?'':esc(f.ext||'')}</div><div><b>${esc(f.name)}</b><small>${fsz(f.size_bytes)} · ${new Date(f.created_at).toLocaleDateString('pt-BR')}<span class="stt${f.file_id?' an':''}">${f.file_id?'Enviado para a comunidade':'Privado'}</span></small></div><div class="ac"><button class="btn sm" data-get="${f.id}" aria-label="Baixar ${esc(f.name)}">${ic('dl')}</button>${f.file_id?'':`<button class="btn sm" data-pub="${f.id}">${ic('users')}Publicar</button>`}<button class="btn sm gh" data-del="${f.id}" aria-label="Excluir ${esc(f.name)}">${ic('trash')}</button></div></div>`).join(''):`<div class="empty">Nenhum arquivo ainda. Envie seu primeiro PSD acima.</div>`}</div>`
 :list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty">${DT==='dl'?'Você ainda não baixou arquivos.':'Você ainda não salvou favoritos.'} <a class="lnk" href="#arquivos">Explorar arquivos</a></div>`}</div>`;
-const dz=$('#dz');['dragenter','dragover'].forEach(x=>dz.addEventListener(x,e=>{e.preventDefault();dz.classList.add('hv')}));['dragleave','drop'].forEach(x=>dz.addEventListener(x,e=>{e.preventDefault();dz.classList.remove('hv')}));dz.addEventListener('drop',e=>addFiles(e.dataTransfer.files));$('#fin').onchange=e=>addFiles(e.target.files)}
+const dz=$('#dz');['dragenter','dragover'].forEach(x=>dz.addEventListener(x,e=>{e.preventDefault();dz.classList.add('hv')}));['dragleave','drop'].forEach(x=>dz.addEventListener(x,e=>{e.preventDefault();dz.classList.remove('hv')}));dz.addEventListener('drop',e=>addQueue(e.dataTransfer.files))}
 async function shrink(blob,w=320){try{const b=await createImageBitmap(blob),h=Math.round(b.height*w/b.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(b,0,0,w,h);return await new Promise(r=>c.toBlob(r,'image/jpeg',.8))}catch(e){return null}}
 async function psdThumb(file,w){try{const buf=await file.slice(0,Math.min(file.size,16e6)).arrayBuffer(),v=new DataView(buf);if(v.getUint32(0)!==0x38425053)return null;let o=26;o+=4+v.getUint32(o);const end=o+4+v.getUint32(o);o+=4;
 while(o+12<end&&o+12<buf.byteLength){if(v.getUint32(o)!==0x3842494D)return null;const id=v.getUint16(o+4);o+=6;let nl=1+v.getUint8(o);if(nl%2)nl++;o+=nl;const sz=v.getUint32(o);o+=4;if(id===1036)return await shrink(new Blob([buf.slice(o+28,o+sz)],{type:'image/jpeg'}),w);o+=sz+(sz%2)}}catch(e){}return null}
 async function makeThumb(f,w){const ext=(f.name.split('.').pop()||'').toUpperCase();if(/^image\/(png|jpe?g|webp|gif)$/.test(f.type))return shrink(f,w);if(ext==='PSD')return psdThumb(f,w);return null}
-async function addFiles(fs){const u=U(),us=S.usage;if(!us){toast('Carregando sua conta, tente de novo em instantes.');return}
-let used=us.drive_used,ok=0;const maxf=Math.min(us.max_file_bytes,MAXUP),st=$('#upst');
-for(const f of fs){if(f.size>maxf){toast(`${f.name}: maior que ${fsz(maxf)}, o limite por arquivo`,5000);continue}
- if(used+f.size>us.drive_bytes){toast('Seu Drive está cheio. Faça upgrade para ter mais espaço.',5000);break}
- if(st)st.textContent=`Enviando ${f.name} (${fsz(f.size)})…`;
- const ext=(f.name.split('.').pop()||'').toUpperCase().slice(0,5),path=`${u.id}/${uid()}-${safeName(f.name)}`;
- const {error}=await sb.storage.from('drive').upload(path,f,{contentType:f.type||'application/octet-stream'});
- if(error){toast(`${f.name}: não foi possível enviar (${String(error.message||'').includes('size')?'arquivo grande demais':'erro no envio'})`,5000);continue}
- let thumb=null;const t=await makeThumb(f,320);if(t){thumb=`${u.id}/${uid()}.jpg`;const {error:te}=await sb.storage.from('previas').upload(thumb,t,{contentType:'image/jpeg'});if(te)thumb=null}
- const {data:row,error:e2}=await sb.from('drive_items').insert({name:f.name,size_bytes:f.size,ext,storage_path:path,thumb_path:thumb}).select().single();
- if(e2){toast('Arquivo enviado, mas não foi registrado. Tente de novo.');continue}
- S.drive.unshift({...row,th:pubUrl(thumb)});used+=f.size;ok++}
-us.drive_used=used;DT='up';renderDrive();if(ok)toast(`${ok} arquivo${ok>1?'s':''} enviado${ok>1?'s':''} para o seu Drive`)}
 async function getDrive(id){const f=S.drive.find(x=>x.id===id);if(!f)return;const {data,error}=await sb.storage.from('drive').createSignedUrl(f.storage_path,300,{download:f.name});if(error){toast('Não foi possível gerar o link.');return}location.href=data.signedUrl}
 function pubForm(id){const f=S.drive.find(x=>x.id===id);if(!f)return;const fmt=FMT_EXT[(f.ext||'').toUpperCase()]||'PSD';
 modal(`<h2 style="font-size:24px;padding-right:40px">Publicar na comunidade</h2><p class="mu" style="font-size:15px">${esc(f.name)}</p><form id="pubf" data-id="${f.id}"><div class="fl"><label for="pt">Título</label><input class="in" id="pt" maxlength="140" value="${esc(f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' '))}"></div><div class="fl"><label for="pc">Categoria</label><select class="in" id="pc">${CATS.map(c=>`<option>${esc(c[0])}</option>`).join('')}</select></div><div class="fl"><label for="pf">Formato</label><select class="in" id="pf">${['PSD','PNG','Vetor','Mockup','Fonte','Vídeo'].map(x=>`<option${x===fmt?' selected':''}>${x}</option>`).join('')}</select></div><div class="fl"><label for="pl">Licença</label><select class="in" id="pl"><option value="0">Grátis para todos</option><option value="1">Só para assinantes Premium</option></select></div><label class="chk"><input type="checkbox" id="pa">Confirmo que o arquivo é meu e que tenho direito de publicá-lo</label><div class="err" id="perr" role="alert"></div><button class="btn go w100">Enviar para revisão</button></form>`,1)}
@@ -322,12 +299,110 @@ async function doDelete(id){const f=S.drive.find(x=>x.id===id);if(!f)return;
  await sb.from('drive_items').delete().eq('id',id);
  S.drive=S.drive.filter(x=>x.id!==id);if(S.usage)S.usage.drive_used=Math.max(0,S.usage.drive_used-f.size_bytes);close();renderDrive();toast('Arquivo excluído')}
 
+/* ===== ENVIAR ===== */
+const Q=[];let upBusy=false;
+const FMTS=['PSD','PNG','Vetor','Mockup','Fonte','Vídeo'];
+const usageOr=()=>S.usage||{drive_used:0,drive_bytes:1073741824,daily_downloads:3,ai_credits:20,max_file_bytes:104857600};
+function addQueue(fs){for(const f of fs){const ext=(f.name.split('.').pop()||'').toUpperCase().slice(0,5);
+ const q={id:uid(),file:f,ext,title:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim().slice(0,140),cat:CATS[0][0],fmt:FMT_EXT[ext]||'PSD',pro:false,pub:false,st:'pronto',pct:0,msg:''};
+ Q.push(q);makeThumb(f,480).then(b=>{if(!b)return;q.thumb=b;q.turl=URL.createObjectURL(b);const t=document.querySelector(`[data-qt="${q.id}"]`);if(t){t.style.backgroundImage=`url('${q.turl}')`;t.textContent=''}})}
+ if(location.hash==='#enviar')renderEnviar();else location.hash='enviar'}
+function qItem(q,maxf){const big=q.file.size>maxf,dis=q.st!=='pronto'?'disabled':'',sel=(arr,cur)=>arr.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('');
+return `<div class="qi${q.pub?' pb':''}${q.st==='ok'?' ok':(q.st==='erro'||big)?' er':''}" data-qi="${q.id}"><div class="tn" data-qt="${q.id}" ${q.turl?`style="background-image:url('${q.turl}')"`:''}>${q.turl?'':esc(q.ext||'?')}</div><div>
+<div class="top"><div class="nm">${esc(q.file.name)}<small>${fsz(q.file.size)} · ${esc(q.ext||'arquivo')}</small></div>${q.st==='pronto'?`<button class="btn sm gh" data-qx="${q.id}" aria-label="Tirar ${esc(q.file.name)} da lista">${ic('x')}</button>`:''}</div>
+<label class="tg2"><input type="checkbox" class="sw" data-qf="pub" data-q="${q.id}" ${q.pub?'checked':''} ${dis}>Publicar na comunidade (a equipe revisa antes)</label>
+<div class="fx" style="margin-top:12px"><input class="in t" data-qf="title" data-q="${q.id}" maxlength="140" value="${esc(q.title)}" aria-label="Título" placeholder="Título do arquivo" ${dis}><select class="in" data-qf="cat" data-q="${q.id}" aria-label="Categoria" ${dis}>${sel(CATS.map(c=>c[0]),q.cat)}</select><select class="in" data-qf="fmt" data-q="${q.id}" aria-label="Formato" ${dis}>${sel(FMTS,q.fmt)}</select><select class="in" data-qf="pro" data-q="${q.id}" aria-label="Licença" ${dis}><option value="0"${q.pro?'':' selected'}>Grátis</option><option value="1"${q.pro?' selected':''}>Premium</option></select></div>
+<div class="pg2"><i data-qp="${q.id}" style="width:${(q.pct*100).toFixed(1)}%"></i></div><div class="qs" data-qs="${q.id}">${big?`Maior que ${fsz(maxf)}, o limite por arquivo`:esc(q.msg||'Pronto para enviar · vai para o seu Drive')}</div></div></div>`}
+function renderEnviar(){const v=$('[data-view=enviar]'),u=U();
+if(!u){v.innerHTML=`<div class="wrap pg"><div class="gate">${ic('up')}<h2>Enviar arquivos</h2><p>Entre ou crie sua conta grátis para enviar PSDs, guardar no seu Drive e publicar na comunidade.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><a class="btn go" href="#cadastrar">Criar conta grátis</a><a class="btn" href="#entrar">Entrar</a></div></div></div>`;return}
+const us=usageOr(),maxf=Math.min(us.max_file_bytes,MAXUP),free=Math.max(0,us.drive_bytes-us.drive_used),pend=Q.filter(q=>q.st==='pronto'&&q.file.size<=maxf);
+v.innerHTML=`<div class="wrap pg"><div class="ph"><div><h1>Enviar arquivos</h1><p>Tudo vai para o seu Drive. Ligue "Publicar na comunidade" nos arquivos que outros designers podem baixar.</p></div><a class="btn" href="#drive">${ic('folder')}Meu Drive</a></div>
+<div class="up-g"><div><label class="dz big" id="dz2" for="fin2">${ic('up')}<b>Arraste seus arquivos aqui</b><span class="mu">ou clique para escolher do computador · até ${fsz(maxf)} por arquivo</span><div class="fmts">${['PSD','PSB','PNG','JPG','AI','SVG','TTF','OTF','MP4','AEP'].map(x=>`<span class="tag fmt">${x}</span>`).join('')}</div><input type="file" id="fin2" multiple hidden></label>
+<div class="ql" id="ql">${Q.map(q=>qItem(q,maxf)).join('')}</div>
+${Q.length?`<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap"><button class="btn gh" id="qclr" ${upBusy?'disabled':''}>Limpar lista</button><button class="btn pri" id="qgo" ${upBusy||!pend.length?'disabled':''}>${ic('up')}${upBusy?'Enviando…':pend.length?`Enviar ${pend.length} arquivo${pend.length===1?'':'s'}`:'Nada para enviar'}</button></div>`:''}</div>
+<aside class="side2"><div class="qc"><span>Espaço livre no Drive</span><b>${fsz(free)}</b><div class="bar"><i style="width:${Math.min(100,us.drive_used/us.drive_bytes*100).toFixed(1)}%"></i></div><div class="hint">${fsz(us.drive_used)} de ${fsz(us.drive_bytes)} usados · ${esc(planOf(u.plan).n)}</div></div>
+<div class="qc"><span>Limite por arquivo</span><b>${fsz(maxf)}</b>${MAXUP<us.max_file_bytes?'<div class="hint">Limite atual do servidor.</div>':''}</div>
+<div class="qc"><span>Antes de publicar</span><ul class="tips"><li>${ic('check')}Publique só arquivos seus ou que você tem direito de distribuir</li><li>${ic('check')}PSDs com miniatura salva ganham prévia automática</li><li>${ic('check')}Títulos claros ajudam quem busca</li></ul></div></aside></div></div>`;
+const dz=$('#dz2');['dragenter','dragover'].forEach(x=>dz.addEventListener(x,e=>{e.preventDefault();dz.classList.add('hv')}));['dragleave','drop'].forEach(x=>dz.addEventListener(x,e=>{e.preventDefault();dz.classList.remove('hv')}));dz.addEventListener('drop',e=>{if(!upBusy)addQueue(e.dataTransfer.files)})}
+function setQ(q,st,msg){q.st=st;q.msg=msg;const el=document.querySelector(`[data-qi="${q.id}"]`);if(!el)return;el.classList.toggle('ok',st==='ok');el.classList.toggle('er',st==='erro');const s=el.querySelector('.qs');if(s)s.textContent=msg}
+async function xhrUpload(bucket,path,file,onp){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('login');
+ return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',`${CFG.supabaseUrl}/storage/v1/object/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`);
+ x.setRequestHeader('Authorization','Bearer '+session.access_token);x.setRequestHeader('apikey',CFG.supabaseAnonKey);x.setRequestHeader('x-upsert','false');x.setRequestHeader('Content-Type',file.type||'application/octet-stream');
+ x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};x.onload=()=>x.status<300?res():rej(new Error(x.status+' '+x.responseText));x.onerror=()=>rej(new Error('rede'));x.send(file)})}
+async function runQueue(){const u=U(),us=S.usage;if(!u||!us||upBusy)return;const maxf=Math.min(us.max_file_bytes,MAXUP);upBusy=true;renderEnviar();let ok=0;
+for(const q of Q){if(q.st!=='pronto'||q.file.size>maxf)continue;
+ if(q.pub&&q.title.trim().length<2){setQ(q,'erro','Dê um título para publicar na comunidade');q.st='pronto';continue}
+ if(us.drive_used+q.file.size>us.drive_bytes){setQ(q,'erro','Sem espaço no Drive do seu plano');continue}
+ setQ(q,'enviando','Enviando… 0%');const path=`${u.id}/${uid()}-${safeName(q.file.name)}`;
+ try{await xhrUpload('drive',path,q.file,p=>{q.pct=p;const b=document.querySelector(`[data-qp="${q.id}"]`);if(b)b.style.width=(p*100).toFixed(1)+'%';const s=document.querySelector(`[data-qs="${q.id}"]`);if(s)s.textContent=`Enviando… ${Math.round(p*100)}%`})}
+ catch(e){const m=String(e.message);setQ(q,'erro',/^413|size|exceed/i.test(m)?'Arquivo maior do que o servidor aceita':'Falha no envio. Tente de novo.');continue}
+ let thumb=null;if(q.thumb){thumb=`${u.id}/${uid()}.jpg`;const {error}=await sb.storage.from('previas').upload(thumb,q.thumb,{contentType:'image/jpeg'});if(error)thumb=null}
+ const {data:row,error:e2}=await sb.from('drive_items').insert({name:q.file.name,size_bytes:q.file.size,ext:q.ext,storage_path:path,thumb_path:thumb}).select().single();
+ if(e2){setQ(q,'erro','Enviado, mas não registrado. Tente de novo.');continue}
+ let msg='Salvo no seu Drive';
+ if(q.pub){const {data:fr,error:e3}=await sb.from('files').insert({title:q.title.trim(),category:q.cat,format:q.fmt,is_premium:q.pro,source:'comunidade',author_id:u.id,status:'em_analise',bucket:'drive',storage_path:path,preview_path:thumb,size_bytes:q.file.size}).select('id').single();
+  if(!e3){await sb.from('drive_items').update({file_id:fr.id}).eq('id',row.id);row.file_id=fr.id;msg='Salvo no seu Drive · enviado para revisão da comunidade'}else msg='Salvo no seu Drive · não deu para enviar à comunidade agora'}
+ S.drive.unshift({...row,th:pubUrl(thumb)});us.drive_used+=q.file.size;q.pct=1;setQ(q,'ok',msg);ok++}
+upBusy=false;renderEnviar();if(ok)toast(`${ok} arquivo${ok>1?'s':''} enviado${ok>1?'s':''}`)}
+
 /* ===== CONTA ===== */
-function renderConta(){const v=$('[data-view=conta]'),u=U();if(!u){location.hash='entrar';return}const p=planOf(u.plan);
-v.innerHTML=`<div class="wrap pg" style="max-width:860px"><div class="ph"><div><h1>Minha conta</h1><p>${esc(u.name)} · ${esc(u.email)}</p></div><button class="btn" id="logout">Sair</button></div>
-<div class="qc" style="padding:24px"><span>Plano atual</span><b style="font-size:30px">${esc(p.n)}</b><p class="mu" style="margin:0 0 16px">${u.plan==='gratis'?'Arquivos grátis, 3 downloads por dia e 20 créditos de IA por mês.':`R$ ${p.p}/mês · ${p.dl} downloads por dia · ${nf(p.ia)} créditos de IA · Drive de ${p.gb} GB`}</p><a class="btn ${u.plan==='gratis'?'ye':''}" href="#planos">${u.plan==='gratis'?'Seja Premium':'Mudar de plano'}</a></div>
-<div class="qt" style="margin-top:14px"><div class="qc"><span>Perfil</span><b style="font-size:18px">${esc(u.role)}</b></div><div class="qc"><span>Arquivos no Drive</span><b>${S.drive.length}</b></div><div class="qc"><span>Membro desde</span><b style="font-size:18px">${esc(new Date(u.created_at).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}</b></div></div>
-<form class="wsp" id="fprof" style="margin-top:14px"><h3>Editar perfil</h3><div class="fl" style="margin-top:12px"><label for="pn">Nome</label><input class="in" id="pn" value="${esc(u.name)}" maxlength="80"></div><div class="fl"><label for="ph2">Seu @ na comunidade</label><input class="in" id="ph2" placeholder="ex.: ana.criativa" maxlength="30" value="${esc(u.handle||'')}"></div><div class="err" id="prerr" role="alert"></div><button class="btn">Salvar</button></form></div>`}
+const lkBase=b=>v=>{v=v.trim();if(/^https?:\/\//i.test(v))return v.replace(/^http:/i,'https:');if(/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(v))return 'https://'+v;return b?b+v.replace(/^@/,''):''};
+const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const LINKS=[
+{k:'instagram',n:'Instagram',ph:'@seuperfil',ic:sv('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>'),u:lkBase('https://instagram.com/')},
+{k:'facebook',n:'Facebook',ph:'facebook.com/seuperfil',ic:sv('<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>'),u:lkBase('https://facebook.com/')},
+{k:'whatsapp',n:'WhatsApp',ph:'(41) 99999-9999',ic:sv('<path d="M4 20l1.4-4.2A8 8 0 1 1 8.3 19z"/><path d="M9 9.5c.5 2 2 3.5 4 4l1.2-1.2 2 1-.4 1.5c-3.5 0-7-3.5-7-7l1.5-.4 1 2z"/>'),u:v=>{const d=v.replace(/\D/g,'');return d.length>=10?'https://wa.me/'+(d.length<=11?'55'+d:d):''}},
+{k:'behance',n:'Behance',ph:'behance.net/seuperfil',ic:sv('<path d="M3 6h5a3 3 0 0 1 0 6H3zm0 6h6a3 3 0 0 1 0 6H3zM15 7h5M14 14h7a3.5 3.5 0 0 0-7 0 3.5 3.5 0 0 0 6.5 1.8"/>'),u:lkBase('https://behance.net/')},
+{k:'pinterest',n:'Pinterest',ph:'pinterest.com/seuperfil',ic:sv('<circle cx="12" cy="12" r="9"/><path d="M11 8h2a2.5 2.5 0 0 1 0 5h-2l-1.5 7M11 8l-1 5"/>'),u:lkBase('https://pinterest.com/')},
+{k:'tiktok',n:'TikTok',ph:'@seuperfil',ic:sv('<path d="M14 4v10a3.5 3.5 0 1 1-3.5-3.5M14 4c.6 2.6 2.4 4 5 4"/>'),u:lkBase('https://tiktok.com/@')},
+{k:'youtube',n:'YouTube',ph:'youtube.com/@seucanal',ic:sv('<rect x="3" y="6" width="18" height="12" rx="4"/><path d="m10 9.5 4.5 2.5-4.5 2.5z" fill="currentColor"/>'),u:lkBase('https://youtube.com/@')},
+{k:'site',n:'Site ou portfólio',ph:'seusite.com.br',ic:sv('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),u:lkBase('')}];
+function linksHTML(l){return LINKS.map(k=>{const raw=(l||{})[k.k];if(!raw)return '';const url=k.u(String(raw));return /^https:\/\/[^\s"'<>]+$/.test(url)?`<a href="${esc(url)}" target="_blank" rel="noopener nofollow">${k.ic}${k.n}</a>`:''}).join('')}
+function pfHeader(p){const av=p.avatar_path?` style="background-image:url('${esc(pubPerfil(p.avatar_path))}');color:transparent"`:'',bn=p.banner_path?` style="background-image:url('${esc(pubPerfil(p.banner_path))}')"`:'';
+return `<div class="pf-ban${p.banner_path?'':' vz'}"${bn}></div><div class="pf-top"><div class="pf-av"${av}>${initial(p.name)}</div><div class="pf-nm"><h1>${esc(p.name||'Seu nome')}</h1>${p.handle?`<div class="h">@${esc(p.handle)}</div>`:''}</div></div>
+<div class="pf-meta" style="margin-top:14px">${p.role?`<span>${esc(p.role)}</span>`:''}${p.location?`<span>${esc(p.location)}</span>`:''}</div>${p.bio?`<p class="pf-bio">${esc(p.bio)}</p>`:''}<div class="pf-links">${linksHTML(p.links)}</div>`}
+let CT='perfil',PF=null;
+function renderConta(){const v=$('[data-view=conta]'),u=U();if(!u){location.hash='entrar';return}const p=planOf(u.plan),us=usageOr();
+v.innerHTML=`<div class="wrap pg"><div class="ph"><div><h1>Minha conta</h1><p>${esc(u.email)}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${u.handle?`<a class="btn" href="#@${esc(u.handle)}">${ic('user')}Ver meu perfil público</a>`:''}<button class="btn gh" id="logout">Sair</button></div></div>
+<div class="tabs" role="tablist">${[['perfil','Perfil'],['plano','Plano e uso'],['seguranca','Segurança']].map(t=>`<button role="tab" class="${CT===t[0]?'on':''}" data-ct="${t[0]}">${t[1]}</button>`).join('')}</div><div id="ctc"></div></div>`;
+const c=$('#ctc');
+if(CT==='plano'){c.innerHTML=`<div class="qc" style="padding:24px"><span>Plano atual</span><b style="font-size:30px">${esc(p.n)}</b><p class="mu" style="margin:0 0 16px">${u.plan==='gratis'?'Arquivos grátis, 3 downloads por dia e 20 créditos de IA por mês.':`R$ ${p.p}/mês · ${p.dl} downloads por dia · ${nf(p.ia)} créditos de IA · Drive de ${p.gb} GB`}</p><a class="btn ${u.plan==='gratis'?'ye':''}" href="#planos">${u.plan==='gratis'?'Seja Premium':'Mudar de plano'}</a></div>
+<div class="qt" style="margin-top:14px"><div class="qc"><span>Downloads hoje</span><b>${dlUsed()} <small class="mu" style="font-size:15px">de ${us.daily_downloads}</small></b><div class="bar"><i style="width:${Math.min(100,dlUsed()/us.daily_downloads*100)}%"></i></div></div><div class="qc"><span>Drive</span><b>${fsz(us.drive_used)} <small class="mu" style="font-size:15px">de ${fsz(us.drive_bytes)}</small></b><div class="bar"><i style="width:${Math.min(100,us.drive_used/us.drive_bytes*100).toFixed(1)}%"></i></div></div><div class="qc"><span>Créditos de IA</span><b>${nf(u.credits)} <small class="mu" style="font-size:15px">de ${nf(us.ai_credits)}</small></b><div class="bar"><i style="width:${Math.min(100,u.credits/us.ai_credits*100)}%"></i></div></div></div>
+<div class="qc" style="margin-top:14px"><span>Membro desde</span><b style="font-size:18px">${esc(new Date(u.created_at).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}</b></div>`;return}
+if(CT==='seguranca'){c.innerHTML=`<form class="wsp" id="fpass" novalidate style="max-width:520px"><h3>Trocar senha</h3><div class="fl" style="margin-top:12px"><label for="np2">Nova senha</label><input class="in" id="np2" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></div><div class="err" id="pserr" role="alert"></div><button class="btn pri">Salvar nova senha</button></form>`;return}
+PF=PF||{name:u.name||'',handle:u.handle||'',role:u.role||'',bio:u.bio||'',location:u.location||'',avatar_path:u.avatar_path||null,banner_path:u.banner_path||null,links:{...(u.links||{})}};
+c.innerHTML=`<div class="ac-g"><form class="wsp" id="fprof" novalidate>
+<label class="ban-ed" for="fban" id="banEd">+ Adicionar banner · 1600 × 500 px</label><input type="file" id="fban" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="av-row"><label class="av-ed" for="fav" id="avEd">+ Foto</label><input type="file" id="fav" accept="image/png,image/jpeg,image/webp" hidden><div class="hint" style="margin-top:40px">Clique no banner ou na foto para trocar.<br>JPG, PNG ou WebP.</div></div>
+<div class="lnk-g"><div class="fl"><label for="pn">Nome</label><input class="in" id="pn" maxlength="80"></div><div class="fl"><label for="ph2">Seu @ na comunidade</label><input class="in" id="ph2" maxlength="30" placeholder="ex.: ana.criativa"></div><div class="fl"><label for="prl">O que você faz</label><input class="in" id="prl" maxlength="60" placeholder="Designer gráfico, motion designer…"></div><div class="fl"><label for="ploc">Cidade</label><input class="in" id="ploc" maxlength="80" placeholder="Ex.: Curitiba, PR"></div></div>
+<div class="fl"><label for="pbio">Bio</label><textarea class="in" id="pbio" maxlength="400" placeholder="Conte o que você cria, para quem e como trabalhar com você."></textarea><div class="hint"><span id="bioc">0</span>/400</div></div>
+<h3 style="font-size:18px;margin:20px 0 10px">Links de contato</h3><div class="lnk-g">${LINKS.map(l=>`<label class="lnk-f">${l.ic}<input data-lk="${l.k}" maxlength="200" placeholder="${l.n}: ${l.ph}" aria-label="${l.n}"></label>`).join('')}</div>
+<div class="err" id="prerr" role="alert" style="margin-top:12px"></div><button class="btn pri" id="psave">Salvar perfil</button></form>
+<div class="prev"><div class="mu" style="font-size:13px;margin-bottom:8px">Prévia do seu perfil público</div><div id="pfprev"></div></div></div>`;
+$('#pn').value=PF.name;$('#ph2').value=PF.handle;$('#prl').value=PF.role;$('#ploc').value=PF.location;$('#pbio').value=PF.bio;$('#bioc').textContent=PF.bio.length;
+$$('[data-lk]').forEach(i=>i.value=PF.links[i.dataset.lk]||'');paintEditors();drawPrev()}
+function paintEditors(){const b=$('#banEd'),a=$('#avEd');if(b){b.style.backgroundImage=PF.banner_path?`url('${pubPerfil(PF.banner_path)}')`:'';b.textContent=PF.banner_path?'':'+ Adicionar banner · 1600 × 500 px'}if(a){a.style.backgroundImage=PF.avatar_path?`url('${pubPerfil(PF.avatar_path)}')`:'';a.textContent=PF.avatar_path?'':'+ Foto'}}
+function readPF(){PF.name=$('#pn').value;PF.handle=$('#ph2').value.trim().replace(/^@/,'').toLowerCase();PF.role=$('#prl').value;PF.location=$('#ploc').value;PF.bio=$('#pbio').value;PF.links={};$$('[data-lk]').forEach(i=>{const v=i.value.trim();if(v)PF.links[i.dataset.lk]=v})}
+function drawPrev(){const p=$('#pfprev');if(p)p.innerHTML=pfHeader(PF)}
+async function cropTo(file,w,h){const b=await createImageBitmap(file),r=Math.max(w/b.width,h/b.height),sw=w/r,sh=h/r,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(b,(b.width-sw)/2,(b.height-sh)/2,sw,sh,0,0,w,h);return new Promise(res=>c.toBlob(res,'image/jpeg',.86))}
+async function upPerfil(file,kind){if(!file)return;if(!/^image\/(png|jpe?g|webp)$/.test(file.type))return toast('Escolha uma imagem JPG, PNG ou WebP.');
+ toast('Preparando imagem…');let blob;try{blob=kind==='banner'?await cropTo(file,1600,500):await cropTo(file,400,400)}catch(e){return toast('Não foi possível ler essa imagem.')}
+ const path=`${U().id}/${kind}-${Date.now()}.jpg`,{error}=await sb.storage.from('perfis').upload(path,blob,{contentType:'image/jpeg'});
+ if(error)return toast('Não foi possível enviar a imagem.');PF[kind+'_path']=path;paintEditors();drawPrev();toast('Imagem pronta. Clique em Salvar perfil.')}
+async function saveProfile(){readPF();const er=$('#prerr');er.textContent='';
+ if(PF.name.trim().length<2)return er.textContent='Digite seu nome.';if(PF.handle&&!/^[a-z0-9._]{3,30}$/.test(PF.handle))return er.textContent='Seu @ deve ter de 3 a 30 letras, números, ponto ou _.';
+ const bad=LINKS.find(k=>PF.links[k.k]&&!/^https:\/\//.test(k.u(PF.links[k.k])));if(bad)return er.textContent=`Confira o link do ${bad.n}.`;
+ const b=$('#psave');b.disabled=true;const row={name:PF.name.trim(),handle:PF.handle||null,role:PF.role.trim()||'Designer',bio:PF.bio.trim()||null,location:PF.location.trim()||null,avatar_path:PF.avatar_path,banner_path:PF.banner_path,links:PF.links};
+ const {error}=await sb.from('profiles').update(row).eq('id',U().id);b.disabled=false;
+ if(error)return er.textContent=String(error.message).includes('duplicate')?'Esse @ já está em uso. Escolha outro.':'Não foi possível salvar agora.';
+ Object.assign(U(),row,{handle:row.handle||''});PF=null;renderActs();renderConta();toast('Perfil salvo')}
+
+/* ===== PERFIL PÚBLICO ===== */
+async function renderPerfil(handle){const v=$('[data-view=perfil]');v.innerHTML=`<div class="wrap pg"><div class="empty">Carregando perfil…</div></div>`;
+ const {data:p}=await sb.from('public_profiles').select('*').eq('handle',String(handle).toLowerCase()).maybeSingle();
+ if(!p){v.innerHTML=`<div class="wrap pg"><div class="gate">${ic('user')}<h2>Perfil não encontrado</h2><p>Confira o @ ou explore os arquivos da comunidade.</p><a class="btn pri" href="#arquivos" style="margin-top:12px">Explorar arquivos</a></div></div>`;return}
+ const mine=FILES.filter(f=>!f.demo&&f.author_id===p.id);
+ v.innerHTML=`<div class="wrap pg">${pfHeader(p)}${U()?.id===p.id?`<div style="margin-top:18px"><a class="btn sm" href="#conta">Editar perfil</a></div>`:''}<h2 style="font-size:24px;margin:44px 0 16px">Arquivos publicados <span class="mu" style="font-size:16px;font-weight:600">${mine.length}</span></h2>${mine.length?`<div class="grid">${mine.map(card).join('')}</div>`:'<div class="empty">Nenhum arquivo publicado ainda.</div>'}</div>`}
 
 /* ===== ADMIN ===== */
 let AT='fila';
@@ -355,14 +430,18 @@ async function adminUpload(){const er=$('#oerr'),t=$('#ot').value.trim(),file=$(
  toast('Arquivo oficial publicado');await loadCatalog();renderAdmin()}
 
 /* ===== ROTEADOR ===== */
-const R={inicio:renderHome,arquivos:renderArquivos,agentes:renderAgentes,sites:renderSites,drive:renderDrive,planos:renderPlanos,entrar:renderEntrar,cadastrar:renderCadastrar,conta:renderConta,admin:renderAdmin};
-function render(keepScroll){let r=location.hash.slice(1);if(!R[r])r='inicio';if((r==='entrar'||r==='cadastrar')&&U()){location.hash='drive';return}
-$$('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===r));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));$('#nav').classList.remove('open');R[r]();if(!keepScroll)window.scrollTo(0,0)}
+const R={inicio:renderHome,arquivos:renderArquivos,agentes:renderAgentes,sites:renderSites,drive:renderDrive,enviar:renderEnviar,planos:renderPlanos,entrar:renderEntrar,cadastrar:renderCadastrar,conta:renderConta,admin:renderAdmin};
+function render(keepScroll){let r=decodeURIComponent(location.hash.slice(1)),arg=null;
+if(r.startsWith('@')&&r.length>1){arg=r.slice(1);r='perfil'}else if(!R[r])r='inicio';
+if((r==='entrar'||r==='cadastrar')&&U()){location.hash='drive';return}
+$$('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===r));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));$('#nav').classList.remove('open');
+if(r==='perfil'){if(sb)renderPerfil(arg)}else R[r]();if(!keepScroll)window.scrollTo(0,0)}
 addEventListener('hashchange',()=>render());
 
 /* ===== EVENTOS ===== */
 document.addEventListener('click',async e=>{const t=e.target,c=s=>t.closest(s);let x;
 if(c('[data-close]')||t.id==='ov'){close();if(!c('a'))return}
+if(c('a.au'))return;
 if(x=c('[data-q]')){F.q=x.dataset.q;F.cat='';F.fmt=[];F.lic='';F.src=''}
 if(x=c('[data-cat]')){F.cat=x.dataset.cat;F.q='';F.fmt=[];F.lic='';F.src=''}
 if(x=c('[data-src]')){F.src=x.dataset.src;F.q='';F.cat=''}
@@ -372,42 +451,50 @@ if(x=c('[data-plan]')){choosePlan(x.dataset.plan);return}
 if(c('[data-goplans]')){close();location.hash='planos';return}
 if(x=c('[data-dl]')){doDownload(x.dataset.dl);return}
 if(x=c('[data-fav]')){toggleFav(x.dataset.fav);return}
-if(x=c('[data-ag]')){AG=x.dataset.ag;renderAgentes();$('#agf').scrollIntoView({behavior:'smooth',block:'start'});return}
-if(x=c('[data-site]')){const s=SITES[+x.dataset.site];if(!U()){location.hash='cadastrar';return}toast(`O modelo “${s.n}” fica disponível para baixar em breve.`);return}
 if(x=c('[data-dt]')){DT=x.dataset.dt;renderDrive();return}
 if(x=c('[data-get]')){getDrive(x.dataset.get);return}
 if(x=c('[data-pub]')){pubForm(x.dataset.pub);return}
 if(x=c('[data-del]')){confirmDel(x.dataset.del);return}
 if(x=c('[data-dodel]')){x.disabled=true;doDelete(x.dataset.dodel);return}
+if(x=c('[data-ct]')){if(CT==='perfil'&&$('#fprof'))readPF();CT=x.dataset.ct;renderConta();return}
+if(x=c('[data-qx]')){const i=Q.findIndex(q=>q.id===x.dataset.qx);if(i>=0){if(Q[i].turl)URL.revokeObjectURL(Q[i].turl);Q.splice(i,1)}renderEnviar();return}
+if(t.closest('#qclr')){Q.splice(0).forEach(q=>q.turl&&URL.revokeObjectURL(q.turl));renderEnviar();return}
+if(t.closest('#qgo')){runQueue();return}
+if(t.closest('#psave')){e.preventDefault();saveProfile();return}
 if(x=c('[data-at]')){AT=x.dataset.at;renderAdmin();return}
 if(x=c('[data-ok]')){adminSet(x.dataset.ok,'publicado');return}
 if(x=c('[data-no]')){adminSet(x.dataset.no,'recusado');return}
 if(x=c('[data-unpub]')){adminSet(x.dataset.unpub,'em_analise');return}
 if(x=c('[data-aget]')){const {data,error}=await sb.storage.from(x.dataset.b).createSignedUrl(x.dataset.p,300,{download:true});if(error)return toast('Não foi possível gerar o link.');location.href=data.signedUrl;return}
 if(c('[data-google]')){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:SITE}});if(error)toast('Login com Google indisponível no momento.');return}
-if(t.id==='logout'){await sb.auth.signOut();location.hash='inicio';toast('Você saiu da conta');return}
+if(t.id==='logout'){await sb.auth.signOut();PF=null;location.hash='inicio';toast('Você saiu da conta');return}
 if(t.id==='forgot'){e.preventDefault();const em=($('#le')?.value||'').trim();if(!okMail(em)){$('#lerr').textContent='Digite seu e-mail acima e clique de novo em “Esqueci minha senha”.';return}
  const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:SITE});$('#lerr').textContent='';toast(error?authErr(error):'Se existir uma conta com esse e-mail, enviamos um link para criar uma nova senha.',6000);return}
 if(t.id==='fbtn'){$('#side').classList.toggle('open');return}
 if(t.id==='fclr'){Object.assign(F,{q:'',fmt:[],lic:'',src:'',cat:''});renderArquivos();return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.classList?.contains('card'))openFile(e.target.dataset.id)});
-document.addEventListener('change',e=>{const t=e.target;if(!t.closest('#side')&&t.id!=='fsort')return;
+document.addEventListener('input',e=>{const t=e.target;
+if(t.dataset.qf){const q=Q.find(y=>y.id===t.dataset.q);if(q&&t.dataset.qf==='title')q.title=t.value;return}
+if(t.closest('#fprof')&&PF){readPF();if(t.id==='pbio')$('#bioc').textContent=t.value.length;drawPrev()}});
+document.addEventListener('change',e=>{const t=e.target;
+if(t.dataset.qf){const q=Q.find(y=>y.id===t.dataset.q);if(!q)return;const f=t.dataset.qf;if(f==='pub'){q.pub=t.checked;t.closest('.qi').classList.toggle('pb',q.pub)}else if(f==='pro')q.pro=t.value==='1';else q[f]=t.value;return}
+if(t.id==='fin2'){addQueue([...t.files]);t.value='';return}
+if(t.id==='fban'||t.id==='fav'){upPerfil(t.files[0],t.id==='fban'?'banner':'avatar');t.value='';return}
+if(!t.closest('#side')&&t.id!=='fsort')return;
 if(t.dataset.fmt){F.fmt=$$('#side [data-fmt]:checked').map(i=>i.dataset.fmt)}else if(t.name==='lic')F.lic=t.value;else if(t.name==='src')F.src=t.value;else if(t.id==='fcat')F.cat=t.value;else if(t.id==='fsort')F.sort=t.value;drawGrid()});
 document.addEventListener('submit',async e=>{const t=e.target;e.preventDefault();
 if(t.id==='bigsearch'){goSearch($('#bq').value,'');return}
-if(t.id==='agf'){runAgent();return}
 if(t.id==='pubf'){doPublish(t.dataset.id);return}
 if(t.id==='fofi'){adminUpload();return}
+if(t.id==='fprof'){saveProfile();return}
 if(t.id==='flogin'){const em=$('#le').value.trim().toLowerCase(),pw=$('#lp').value,er=$('#lerr');if(!okMail(em))return er.textContent='Digite um e-mail válido.';if(!pw)return er.textContent='Digite sua senha.';
  const b=$('#lbtn');b.disabled=true;const {error}=await sb.auth.signInWithPassword({email:em,password:pw});b.disabled=false;if(error)er.textContent=authErr(error);return}
 if(t.id==='fsign'){const n=$('#sn').value.trim(),em=$('#se').value.trim().toLowerCase(),pw=$('#sp').value,er=$('#serr');if(n.length<2)return er.textContent='Digite seu nome.';if(!okMail(em))return er.textContent='Digite um e-mail válido.';if(pw.length<8)return er.textContent='A senha precisa ter no mínimo 8 caracteres.';if(!$('#st').checked)return er.textContent='Aceite os termos para continuar.';
  const b=$('#sbtn');b.disabled=true;const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:n,role:$('#sr').value},emailRedirectTo:SITE}});b.disabled=false;
  if(error)return er.textContent=authErr(error);
  if(!data.session){$('#fsign').innerHTML=`<h1>Confirme seu e-mail</h1><p class="s">Enviamos um link de confirmação para <b>${esc(em)}</b>. Abra o e-mail, clique no link e depois entre com sua senha.</p><a class="btn pri w100" href="#entrar">Ir para Entrar</a>`}return}
-if(t.id==='fnew'){const pw=$('#np').value;if(pw.length<8)return $('#nerr').textContent='A senha precisa ter no mínimo 8 caracteres.';const {error}=await sb.auth.updateUser({password:pw});if(error)return $('#nerr').textContent=authErr(error);close();toast('Senha atualizada');return}
-if(t.id==='fprof'){const name=$('#pn').value.trim(),handle=$('#ph2').value.trim().replace(/^@/,'').toLowerCase();if(name.length<2)return $('#prerr').textContent='Digite seu nome.';if(handle&&!/^[a-z0-9._]{3,30}$/.test(handle))return $('#prerr').textContent='Use de 3 a 30 letras, números, ponto ou _.';
- const {error}=await sb.from('profiles').update({name,handle:handle||null}).eq('id',U().id);if(error)return $('#prerr').textContent=String(error.message).includes('duplicate')?'Esse @ já está em uso.':'Não foi possível salvar.';U().name=name;U().handle=handle;renderActs();toast('Perfil salvo');return}
+if(t.id==='fnew'||t.id==='fpass'){const pw=(t.id==='fnew'?$('#np'):$('#np2')).value,er=t.id==='fnew'?$('#nerr'):$('#pserr');if(pw.length<8)return er.textContent='A senha precisa ter no mínimo 8 caracteres.';const {error}=await sb.auth.updateUser({password:pw});if(error)return er.textContent=authErr(error);if(t.id==='fnew')close();else t.reset();toast('Senha atualizada');return}
 });
 
 /* ===== INÍCIO ===== */
@@ -419,9 +506,8 @@ sb.auth.onAuthStateChange((ev,session)=>{setTimeout(async()=>{
  if(ev==='PASSWORD_RECOVERY')newPassModal();
  if(ev==='TOKEN_REFRESHED')return;
  await loadUser(session);
- if(S.user){const {data:pr}=await sb.from('profiles').select('handle').eq('id',S.user.id).maybeSingle();S.user.handle=pr?.handle||''}
  renderActs();
  if(ev==='SIGNED_IN'&&!first){const p=S.pending;setPending(null);if(p&&p!=='gratis'){location.hash='planos';setTimeout(()=>choosePlan(p),80);return}if(/^#(entrar|cadastrar)$/.test(location.hash)||!location.hash){location.hash='drive';return}}
- if(ev==='SIGNED_OUT')S.favs=[];
- first=false;render(true)},0)});
+ if(ev==='SIGNED_OUT'){S.favs=[];PF=null}
+ first=false;if(!upBusy)render(true)},0)});
 })();
