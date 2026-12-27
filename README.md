@@ -42,4 +42,4 @@ A função `supabase/functions/agente` precisa ser publicada no Supabase (Edge F
 
 ## Limites do Supabase grátis
 
-Arquivos de até 50 MB e 1 GB de armazenamento no total. Para PSDs maiores, mude para o plano Pro do Supabase e aumente `maxUploadBytes` no `config.js`.
+O site aceita arquivos de até 150 MB (`maxUploadBytes` no `config.js`). O plano grátis do Supabase só aceita até 50 MB: para os 150 MB valerem, o projeto precisa estar no plano Pro com o limite global de arquivo em 150 MB (Storage → Settings).
