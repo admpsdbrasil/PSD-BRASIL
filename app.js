@@ -42,13 +42,19 @@ const RAW=[
 ['Fonte grotesca Ordem','Fontes','Fonte',1,0,'Ordem','',5,0,'4/3',3118]];
 const DEMO=RAW.map((r,i)=>({id:'a'+(i+1),t:r[0],cat:r[1],fmt:r[2],pro:!!r[3],com:!!r[4],big:r[5],sub:r[6],lay:r[7],pal:r[8],ra:r[9],dl:r[10],aut:r[4]?AUT[i%AUT.length]:'Equipe PSD Brasil',size:[48,126,212,84,310,64][i%6],date:i,demo:true}));
 const CATS=[['Igreja & Gospel',3912,8,0],['Flyers de Evento',8120,5,3],['Social Media',12306,1,1],['Mockups',2145,6,4],['Natal',4980,2,1],['Ano Novo',1730,3,0],['Futebol',2870,0,2],['Delivery & Food',4118,7,0],['Fontes',860,4,5],['PNG & Recortes',18240,10,0],['Vetores & Ícones',9731,9,2],['Templates de Vídeo',1204,8,3]];
+const CATW={'Igreja & Gospel':'Igreja','Flyers de Evento':'Flyers','Social Media':'Social','Mockups':'Mockups','Natal':'Natal','Ano Novo':'2027','Futebol':'Futebol','Delivery & Food':'Delivery','Fontes':'Fontes','PNG & Recortes':'PNG','Vetores & Ícones':'Vetores','Templates de Vídeo':'Vídeo'};
 const TREND=['Natal','Ano Novo','Culto','Mockup','Futebol','Delivery','Conferência','Fontes'];
 const PLANS=[
-{id:'lite',n:'Premium Lite',d:'Para começar a criar',p:'34,90',dia:'1,16',dl:10,ia:200,gb:5,mx:'500 MB',mxb:500,f:['10 downloads por dia','200 créditos de IA por mês','+2 milhões de arquivos para baixar','Drive com 5 GB, arquivos de até 500 MB','Gestão com até 60 clientes','40 projetos por mês','120 orçamentos por mês','30 marcas e 40 personagens','Site sem anúncios','Acesso ao Academy']},
-{id:'pro',n:'Premium Pro',d:'Para freelancers e criadores',p:'49,90',dia:'1,66',dl:20,ia:400,gb:10,mx:'1 GB',mxb:1024,f:['20 downloads por dia','400 créditos de IA por mês','+2 milhões de arquivos para baixar','Drive com 10 GB, arquivos de até 1 GB','Gestão com até 250 clientes','150 projetos por mês','350 orçamentos por mês','100 marcas e 150 personagens','Site sem anúncios','Acesso ao Academy']},
-{id:'plus',n:'Premium Plus',d:'Para quem baixa muito',p:'89,90',dia:'3,00',dl:40,ia:600,gb:20,mx:'2 GB',mxb:2048,pop:1,f:['40 downloads por dia','600 créditos de IA por mês','+2 milhões de arquivos para baixar','Drive com 20 GB, arquivos de até 2 GB','Gestão com até 2.000 clientes','1.500 projetos por mês','2.000 orçamentos por mês','300 marcas e 500 personagens','Site sem anúncios','Acesso ao Academy']},
-{id:'business',n:'Premium Business',d:'Para agências e equipes',or:1,p:'299,90',dia:'10,00',dl:100,ia:3000,gb:100,mx:'5 GB',mxb:5120,f:['100 downloads por dia para toda a equipe','3.000 créditos de IA por mês compartilhados','+2 milhões de arquivos para baixar','Drive com 100 GB, arquivos de até 5 GB','Gestão com clientes sem limite','Projetos sem limite','5.000 orçamentos por mês','1.000 marcas e 1.000 personagens','Site sem anúncios','Acesso ao Academy','Equipe com até 10 pessoas','Downloads, créditos e Drive compartilhados','Histórico de quem baixou e gastou créditos']}];
-const FREE={id:'gratis',n:'Grátis',dl:3,ia:20,gb:1,mx:'150 MB',mxb:150};
+{id:'lite',n:'Premium Lite',d:'Para começar a criar',p:'34,90',dia:'1,16',dl:10,ia:200,gb:5,mx:'500 MB',mxb:500,f:['10 downloads por dia','200 créditos de IA por mês','Acesso a todos os arquivos Premium','Drive com 5 GB, arquivos de até 500 MB','Gestão com até 60 clientes','40 projetos por mês','120 orçamentos por mês','30 marcas e 40 personagens','Site sem anúncios','Acesso ao Academy']},
+{id:'pro',n:'Premium Pro',d:'Para freelancers e criadores',p:'49,90',dia:'1,66',dl:20,ia:400,gb:10,mx:'1 GB',mxb:1024,f:['20 downloads por dia','400 créditos de IA por mês','Acesso a todos os arquivos Premium','Drive com 10 GB, arquivos de até 1 GB','Gestão com até 250 clientes','150 projetos por mês','350 orçamentos por mês','100 marcas e 150 personagens','Site sem anúncios','Acesso ao Academy']},
+{id:'plus',n:'Premium Plus',d:'Para quem baixa muito',p:'89,90',dia:'3,00',dl:40,ia:600,gb:20,mx:'2 GB',mxb:2048,pop:1,f:['40 downloads por dia','600 créditos de IA por mês','Acesso a todos os arquivos Premium','Drive com 20 GB, arquivos de até 2 GB','Gestão com até 2.000 clientes','1.500 projetos por mês','2.000 orçamentos por mês','300 marcas e 500 personagens','Site sem anúncios','Acesso ao Academy']},
+{id:'business',n:'Premium Business',d:'Para agências e equipes',or:1,p:'299,90',dia:'10,00',dl:100,ia:3000,gb:100,mx:'5 GB',mxb:5120,f:['100 downloads por dia para toda a equipe','3.000 créditos de IA por mês compartilhados','Acesso a todos os arquivos Premium','Drive com 100 GB, arquivos de até 5 GB','Gestão com clientes sem limite','Projetos sem limite','5.000 orçamentos por mês','1.000 marcas e 1.000 personagens','Site sem anúncios','Acesso ao Academy','Equipe com até 10 pessoas','Downloads, créditos e Drive compartilhados','Histórico de quem baixou e gastou créditos']}];
+const FREE={id:'gratis',n:'Grátis',d:'Para conhecer o PSD Brasil',p:'0,00',dl:3,ia:20,gb:1,mx:'200 MB',mxb:200,seats:1,f:['3 downloads por dia (arquivos grátis)','20 créditos de IA por mês','Drive com 1 GB, arquivos de até 200 MB','Enviar arquivos para a comunidade']};
+/* recursos ainda em construção aparecem com o selo "em breve" */
+const SOONRX=/créditos de IA|Gestão|projetos|orçamentos|marcas|Academy/i;
+const feat=x=>typeof x==='string'?{t:x,soon:SOONRX.test(x)}:x;
+const LIMDEF={gratis:{clients:0,projects:0,budgets:0,brands:0,characters:0,academy:false,no_ads:false,team_history:false},lite:{clients:60,projects:40,budgets:120,brands:30,characters:40,academy:true,no_ads:true,team_history:false},pro:{clients:250,projects:150,budgets:350,brands:100,characters:150,academy:true,no_ads:true,team_history:false},plus:{clients:2000,projects:1500,budgets:2000,brands:300,characters:500,academy:true,no_ads:true,team_history:false},business:{clients:-1,projects:-1,budgets:5000,brands:1000,characters:1000,academy:true,no_ads:true,team_history:true}};
+[FREE,...PLANS].forEach(p=>{p.lim=p.lim||LIMDEF[p.id]||{};p.seats=p.seats||(p.id==='business'?10:1)});
 const AGENTS=[
 {id:'legenda',n:'Agente de Legendas',d:'Escreve 3 legendas com gancho e hashtags para o seu post.',c:2,col:'#14c164',ph:'Ex.: post do culto de jovens deste sábado, tema "Raízes", 19h30',live:1},
 {id:'briefing',n:'Agente de Briefing',d:'Transforma o pedido bagunçado do cliente em um briefing de design organizado.',c:3,col:'#31a8ff',ph:'Cole aqui a mensagem do cliente pedindo a arte…',live:1},
@@ -67,7 +73,7 @@ const SITES=[
 {n:'Página de vendas',d:'Página longa para infoproduto com prova e oferta.',pal:3,pro:1,b:'Oferta especial',nv:'curso'}];
 
 
-const FAQ=[['O PSD Brasil é grátis?','Sim. Com a conta grátis você baixa arquivos marcados como Grátis, usa créditos de IA para testar os agentes e guarda arquivos no Drive. Os planos Premium liberam todos os arquivos, mais downloads por dia e mais espaço.'],['Posso usar os arquivos em trabalhos para clientes?','Sim. Arquivos baixados podem ser usados em projetos pessoais e comerciais, inclusive para clientes. Só não é permitido revender ou redistribuir o arquivo original como está.'],['Como funcionam os créditos de IA?','Cada plano recebe créditos todo mês. Cada agente mostra quantos créditos usa por geração. No Business, os créditos são compartilhados pela equipe.'],['Posso enviar meus próprios PSDs?','Sim. Envie para o Meu Drive e, se quiser, publique na comunidade. Cada arquivo passa por revisão da equipe antes de aparecer para todos.'],['Posso cancelar quando quiser?','Sim. O plano continua ativo até o fim do período já pago e não renova depois do cancelamento.'],['O que muda no Premium Business?','Equipe com até 10 pessoas, downloads, créditos e Drive compartilhados, e histórico de quem baixou e gastou créditos.']];
+const FAQ=[['O PSD Brasil é grátis?','Sim. Com a conta grátis você baixa arquivos marcados como Grátis, guarda arquivos no Drive e publica seus PSDs na comunidade. Os planos Premium liberam todos os arquivos, mais downloads por dia e mais espaço.'],['Posso usar os arquivos em trabalhos para clientes?','Sim. Arquivos baixados podem ser usados em projetos pessoais e comerciais, inclusive para clientes. Só não é permitido revender ou redistribuir o arquivo original como está.'],['Como funcionam os créditos de IA?','Os créditos de IA serão usados nos agentes, que estão chegando. Cada plano recebe créditos todo mês, e cada agente vai mostrar quanto usa por geração. No Business, os créditos são compartilhados pela equipe.'],['Posso enviar meus próprios PSDs?','Sim. Envie para o Meu Drive e, se quiser, publique na comunidade. Cada arquivo passa por revisão da equipe antes de aparecer para todos.'],['Posso cancelar quando quiser?','Sim. O plano continua ativo até o fim do período já pago e não renova depois do cancelamento.'],['O que muda no Premium Business?','Equipe com até 10 pessoas, downloads, créditos e Drive compartilhados, e histórico de quem baixou e gastou créditos.']];
 
 
 /* ===== CONFIG E SUPABASE ===== */
@@ -125,6 +131,10 @@ async function savePrefs(patch,quiet){Object.assign(P,patch);try{localStorage.se
 function fromDb(r,au){const h=Math.abs(hash(r.id));return {id:r.id,t:r.title,cat:r.category,fmt:r.format,pro:r.is_premium,com:r.source==='comunidade',
  aut:r.source==='comunidade'?'@'+(au[r.author_id]?.display||'criador'):'Equipe PSD Brasil',handle:au[r.author_id]?.handle||'',big:r.title.split(/\s+/)[0],sub:r.category,lay:[0,1,3,2][h%4],pal:h%PAL.length,ra:'4/5',
  dl:r.downloads,size:Math.max(.1,+(r.size_bytes/1048576).toFixed(1)),date:-new Date(r.created_at).getTime(),prev:pubUrl(r.preview_path),status:r.status,author_id:r.author_id,feat:!!r.featured,desc:r.description||'',tags:r.tags||[]}}
+async function loadPlans(){if(!sb)return;const {data,error}=await sb.from('plans').select('*').order('sort');if(error||!data?.length||!('features' in data[0]))return;
+ const money=c=>(c/100).toFixed(2).replace('.',','),mxs=b=>b>=1073741824?Math.round(b/1073741824)+' GB':Math.round(b/1048576)+' MB';
+ const map=r=>({id:r.id,n:r.name,d:r.tagline||'',p:money(r.price_cents),dia:money(Math.ceil(r.price_cents/30)),dl:r.daily_downloads,ia:r.ai_credits,gb:Math.round(r.drive_bytes/1073741824),mx:mxs(r.max_file_bytes),mxb:Math.round(r.max_file_bytes/1048576),pop:r.popular?1:0,or:r.id==='business'?1:0,seats:r.team_seats||1,lim:{...(LIMDEF[r.id]||{}),...(r.limits||{})},f:(r.features||[]).map(x=>({t:x.t,soon:!!x.soon}))});
+ const g=data.find(r=>r.id==='gratis');if(g)Object.assign(FREE,map(g));PLANS.splice(0,PLANS.length,...data.filter(r=>r.id!=='gratis').map(map))}
 async function loadCatalog(){if(!sb)return;
  const {data,error}=await sb.from('files').select('*').eq('status','publicado').order('featured',{ascending:false}).order('downloads',{ascending:false}).limit(1000);
  if(error||!data)return;
@@ -161,9 +171,9 @@ const demoNote=()=>REAL?'':'<p class="demo">Arquivos de exemplo: os arquivos rea
 /* ===== HEADER ===== */
 const pubPerfil=p=>p&&sb?sb.storage.from('perfis').getPublicUrl(p).data.publicUrl:'';
 const initial=n=>esc((n||'?').trim()[0]?.toUpperCase()||'?');
-function renderActs(){const u=U(),a=$('#acts');if(!u){a.innerHTML=`<a class="btn gh icb" href="#config" aria-label="Configurações" title="Configurações">${ic('gear')}</a><a class="btn gh hide-lg" href="#planos">Ver planos</a><a class="btn" href="#entrar">Entrar</a><a class="btn go hide-md" href="#cadastrar">Cadastre-se grátis</a>`;return}
+function renderActs(){const u=U(),a=$('#acts');if(!u){a.innerHTML=`<a class="btn gh icb" href="#config" aria-label="Configurações" title="Configurações">${ic('gear')}</a><a class="btn" href="#entrar">Entrar</a><a class="btn go hide-md" href="#cadastrar">Cadastre-se grátis</a>`;return}
 const p=planOf(u.plan),av=u.avatar_path?` style="background:center/cover url('${esc(pubPerfil(u.avatar_path))}');color:transparent"`:'';
-a.innerHTML=`${u.is_admin?`<a class="btn sm hide-md" href="#admin">Admin</a>`:''}${u.plan==='gratis'?`<a class="btn ye sm hide-md" href="#planos">${ic('crown')}Seja Premium</a>`:`<span class="pbadge pro hide-md">${esc(p.n)}</span>`}<a class="btn sm hide-md" href="#enviar">${ic('up')}Enviar</a><a class="btn sm gh icb" href="#config" aria-label="Configurações" title="Configurações">${ic('gear')}</a><a class="av" href="#conta" aria-label="Minha conta"${av}>${initial(u.name)}</a>`}
+a.innerHTML=`${u.is_admin?`<a class="btn sm hide-md" href="#admin">Admin</a>`:''}${u.is_admin?'':u.plan==='gratis'?`<a class="btn ye sm hide-md" href="#planos">${ic('crown')}Seja Premium</a>`:`<span class="pbadge pro hide-md">${esc(p.n)}</span>`}<a class="btn sm hide-md" href="#enviar">${ic('up')}Enviar</a><a class="btn sm gh icb" href="#config" aria-label="Configurações" title="Configurações">${ic('gear')}</a><a class="av" href="#conta" aria-label="Minha conta"${av}>${initial(u.name)}</a>`}
 $('#burger').onclick=()=>$('#nav').classList.toggle('open');
 const goSearch=(q,f)=>{F.q=q||'';if(f!==undefined)F.fmt=f?[f]:[];if(location.hash==='#arquivos')render();else location.hash='arquivos'};
 $('#hsearch').onsubmit=e=>{e.preventDefault();goSearch($('#hq').value,$('#hf').value)};
@@ -182,6 +192,7 @@ if(psT)return;
 psT=setInterval(()=>{const art=$('#psart');if(reduced()||!art||!$('[data-view=inicio]').classList.contains('on')||document.hidden)return;art.classList.add('out');
  setTimeout(()=>{const L=psList();psI=(psI+1)%L.length;const d=L[psI];art.innerHTML=th(d.f,'4/5')+'<i class="sl"></i>';$('#pstab').textContent=`${d.file} @ 66,7% (RGB/8)`;$('#psly').innerHTML=psLayers(d);art.classList.remove('out')},450)},3800)}
 function renderHome(){
+const hc=$('#hcount');if(hc)hc.innerHTML=REAL?`<b>${nf(FILES.length)} arquivo${FILES.length>1?'s':''}</b><span>prontos para editar</span>`:'<b>PSD em camadas</b><span>pronto para o Photoshop</span>';
 $('#trend').innerHTML=TREND.map(t=>`<a href="#arquivos" data-q="${t}">${t}</a>`).join('');
 renderPS();
 const feat=FILES.slice(0,12),news=(REAL?[...FILES].sort((a,b)=>a.date-b.date):DEMO).slice(0,14),rep2=news.length<6?[...news,...news,...news]:news;
@@ -189,7 +200,7 @@ $('#home').innerHTML=`
 <div class="sec" style="padding:56px 0 8px"><div class="wrap"><div class="sh"><div><h2>Acabaram de chegar</h2><p>Os PSDs mais novos do PSD Brasil, direto para você editar.</p></div><a class="btn" href="#arquivos" data-sortnew>Ver novidades ${ic('arrow')}</a></div></div>
 <div class="mq" aria-label="Arquivos mais recentes"><div class="mq-t">${[...rep2,...rep2].map(card).join('')}</div></div></div>
 <div class="sec"><div class="wrap"><div class="sh"><div><h2>Categorias</h2><p>Do flyer de culto ao mockup de embalagem: encontre o arquivo certo e edite no Photoshop.</p></div><a class="btn" href="#arquivos">Ver todos os arquivos ${ic('arrow')}</a></div>
-<div class="cats">${CATS.map(c=>{const n=REAL?FILES.filter(f=>f.cat===c[0]).length:0;return `<a class="cat" href="#arquivos" data-cat="${esc(c[0])}">${th({big:c[0].split(' ')[0],sub:'',cat:c[0],fmt:'',pal:c[2],lay:c[3]===4?0:c[3],ra:''},'16/10')}<div class="n"><strong>${esc(c[0])}</strong><span>${REAL?nf(n)+' arquivos':'Em breve'}</span></div></a>`}).join('')}</div></div></div>
+<div class="cats">${CATS.map(c=>{const n=REAL?FILES.filter(f=>f.cat===c[0]).length:0;return `<a class="cat" href="#arquivos" data-cat="${esc(c[0])}">${th({big:CATW[c[0]]||c[0].split(' ')[0],sub:'',cat:c[0],fmt:'',pal:c[2],lay:c[3]===4?0:c[3],ra:''},'16/10')}<div class="n"><strong>${esc(c[0])}</strong><span>${REAL?nf(n)+' arquivos':'Em breve'}</span></div></a>`}).join('')}</div></div></div>
 <div class="sec alt"><div class="wrap"><div class="sh"><div><h2>Em destaque</h2><p>Os arquivos mais baixados da equipe e da comunidade.</p></div><div class="chips" id="hchips">${['Todos','Grátis','Premium','Comunidade'].map((c,i)=>`<button class="chip${i?'':' on'}" data-hf="${i}">${c}</button>`).join('')}</div></div>${demoNote()}<div class="grid" id="hgrid">${feat.map(card).join('')}</div><div style="text-align:center;margin-top:10px"><a class="btn pri" href="#arquivos">Explorar todos os arquivos</a></div></div></div>
 <div class="sec"><div class="wrap"><div class="sh"><div><h2>Envie seus PSDs para a comunidade</h2><p>Guarde seus arquivos no Drive e publique os melhores para outros designers baixarem.</p></div><a class="btn go" href="#enviar">${ic('up')}Enviar arquivos</a></div>
 <div class="steps"><div class="st">${ic('up')}<h3>Envie para o seu Drive</h3><p>Arraste PSDs, PNGs, fontes e mockups. Seus arquivos ficam organizados e privados.</p></div><div class="st">${ic('users')}<h3>Publique na comunidade</h3><p>Escolha título, categoria e se o arquivo é grátis ou Premium. A equipe revisa antes de publicar.</p></div><div class="st">${ic('user')}<h3>Mostre seu perfil</h3><p>Foto, banner, bio e seus links de contato numa página com todos os arquivos que você publicou.</p></div></div></div></div>
@@ -201,11 +212,13 @@ $('#hchips').onclick=e=>{const b=e.target.closest('[data-hf]');if(!b)return;$$('
 
 /* ===== PLANOS ===== */
 function plansHTML(){const u=U(),cur=u&&u.plan;
-return `<div class="fbar"><div><h3>Grátis</h3><div class="mu" style="font-size:14px">R$ 0 para sempre</div></div><ul>${['3 downloads por dia (arquivos grátis)','20 créditos de IA por mês','Drive com 1 GB','Enviar arquivos para a comunidade','Com anúncios'].map(x=>`<li>${ic('check')}${x}</li>`).join('')}</ul>${cur==='gratis'?'<span class="pbadge">Seu plano atual</span>':u?'':'<a class="btn go" href="#cadastrar">Criar conta grátis</a>'}</div>
-<div class="plans">${PLANS.map(p=>`<div class="pl${p.pop?' pop':''}">${p.pop?`<span class="pb">${ic('crown')}Mais popular</span>`:''}<h3>${p.n}</h3><div class="ds${p.or?' or':''}">${p.d}</div><div class="pr"><span class="rs">R$</span><b>${p.p}</b><span class="mo">/mês</span></div><div class="pd">Menos de <b>R$ ${p.dia}</b> por dia</div><button class="btn ${p.pop?'pri':''} w100" data-plan="${p.id}">${cur===p.id?'Plano atual':u?'Assinar '+p.n.replace('Premium ',''):'Entre ou cadastre-se'}</button><hr><h4>Inclui:</h4><ul>${p.f.map(x=>`<li>${ic('check')}${x}</li>`).join('')}</ul></div>`).join('')}</div>`}
-function renderPlanos(){const rows=[['Downloads por dia','3*',10,20,40,'100 (equipe)'],['Créditos de IA por mês',20,200,400,600,'3.000'],['Drive','1 GB','5 GB','10 GB','20 GB','100 GB'],['Tamanho máximo por arquivo','150 MB','500 MB','1 GB','2 GB','5 GB'],['Arquivos Premium','—','✔','✔','✔','✔'],['Gestão de clientes','—','60','250','2.000','Sem limite'],['Projetos por mês','—','40','150','1.500','Sem limite'],['Orçamentos por mês','—','120','350','2.000','5.000'],['Marcas e personagens','—','30 e 40','100 e 150','300 e 500','1.000 e 1.000'],['Site sem anúncios','—','✔','✔','✔','✔'],['Acesso ao Academy','—','✔','✔','✔','✔'],['Equipe','—','—','—','—','Até 10 pessoas'],['Histórico da equipe','—','—','—','—','✔']];
-$('[data-view=planos]').innerHTML=`<div class="wrap pg"><div class="ph"><div><h1>Planos PSD Brasil</h1><p>Todos os planos dão acesso a +2 milhões de arquivos. Escolha pelo volume de downloads, créditos de IA e espaço no Drive.</p></div></div>${plansHTML()}
-<h2 style="font-size:28px;margin:56px 0 16px">Compare os planos</h2><div class="scroll"><table class="cmp"><thead><tr><th>Recurso</th><th>Grátis</th><th>Lite</th><th>Pro</th><th class="hl">Plus</th><th>Business</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i===4?' class="hl"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="mu" style="font-size:13px">* No plano Grátis, só arquivos marcados como Grátis.</p>
+return `<div class="fbar"><div><h3>Grátis</h3><div class="mu" style="font-size:14px">R$ 0 para sempre</div></div><ul>${FREE.f.map(feat).map(x=>`<li>${ic('check')}<span>${esc(x.t)}${x.soon?' <em class="sn">em breve</em>':''}</span></li>`).join('')}</ul>${cur==='gratis'?'<span class="pbadge">Seu plano atual</span>':u?'':'<a class="btn go" href="#cadastrar">Criar conta grátis</a>'}</div>
+<p class="swh">Deslize para ver todos os planos ${ic('arrow')}</p><div class="plans">${PLANS.map(p=>`<div class="pl${p.pop?' pop':''}">${p.pop?`<span class="pb">${ic('crown')}Mais popular</span>`:''}<h3>${p.n}</h3><div class="ds${p.or?' or':''}">${esc(p.d)}</div><div class="pr"><span class="rs">R$</span><b>${p.p}</b><span class="mo">/mês</span></div><div class="pd">Menos de <b>R$ ${p.dia}</b> por dia</div><button class="btn ${p.pop?'pri':''} w100" data-plan="${p.id}">${cur===p.id?'Plano atual':u?'Assinar '+p.n.replace('Premium ',''):'Entre ou cadastre-se'}</button><hr><h4>Inclui:</h4><ul>${p.f.map(feat).map(x=>`<li${x.soon?' class="soon"':''}>${ic('check')}<span>${esc(x.t)}${x.soon?' <em class="sn">em breve</em>':''}</span></li>`).join('')}</ul></div>`).join('')}</div><p class="mu" style="font-size:13px;margin-top:12px">Itens com o selo <em class="sn">em breve</em> estão em construção e entram no seu plano assim que forem lançados, sem custo extra.</p>`}
+function cmpRows(){const all=[FREE,...PLANS],L=k=>all.map(p=>p.lim?.[k]),yes=v=>v?'✔':'—',num=v=>v===-1?'Sem limite':v?nf(v):'—',SN=' <em class="sn">em breve</em>';
+ return [['Downloads por dia',...all.map(p=>p.seats>1?`${p.dl} (equipe)`:p.id==='gratis'?p.dl+'*':p.dl)],['Arquivos Premium',...all.map(p=>yes(p.id!=='gratis'))],['Drive',...all.map(p=>p.gb+' GB')],['Tamanho máximo por arquivo',...all.map(p=>p.mx)],['Pessoas na conta',...all.map(p=>p.seats>1?'Até '+p.seats:'1')],['Downloads, créditos e Drive compartilhados',...all.map(p=>yes(p.seats>1))],['Histórico da equipe',...L('team_history').map(yes)],['Site sem anúncios',...L('no_ads').map(yes)],['Créditos de IA por mês'+SN,...all.map(p=>nf(p.ia))],['Gestão de clientes'+SN,...L('clients').map(num)],['Projetos por mês'+SN,...L('projects').map(num)],['Orçamentos por mês'+SN,...L('budgets').map(num)],['Marcas e personagens'+SN,...all.map(p=>p.lim?.brands?(p.lim.brands===-1?'Sem limite':nf(p.lim.brands)+' e '+nf(p.lim.characters)):'—')],['Academy'+SN,...L('academy').map(yes)]]}
+function renderPlanos(){const rows=cmpRows();
+$('[data-view=planos]').innerHTML=`<div class="wrap pg"><div class="ph"><div><h1>Planos PSD Brasil</h1><p>Todos os planos Premium liberam o catálogo inteiro. Escolha pelo volume de downloads, créditos de IA e espaço no Drive.</p></div></div>${plansHTML()}
+<h2 style="font-size:28px;margin:56px 0 16px">Compare os planos</h2><p class="swh">Arraste a tabela para o lado ${ic('arrow')}</p><div class="scroll"><table class="cmp"><thead><tr><th>Recurso</th>${[FREE,...PLANS].map((p,i)=>`<th${p.pop?' class="hl"':''}>${esc(p.n.replace('Premium ',''))}${p.id==='gratis'?'':`<small>R$ ${p.p}</small>`}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i&&[FREE,...PLANS][i-1]?.pop?' class="hl"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="mu" style="font-size:13px">* No plano Grátis, só arquivos marcados como Grátis. Plano pago vale pelo período contratado; ao vencer sem renovação, a conta volta para o Grátis e nada do seu Drive é apagado.</p>
 <div class="faq" style="margin-top:40px">${FAQ.slice(0,5).map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div></div>`}
 function choosePlan(id){const u=U();if(!u){setPending(id);location.hash='cadastrar';return}
 const p=planOf(id);if(u.plan===id){location.hash='conta';return}
@@ -223,7 +236,7 @@ v.innerHTML=`<div class="wrap"><div class="cg"><aside class="side" id="side">
 <div><h4>Categoria</h4><select class="sel w100" id="fcat"><option value="">Todas</option>${CATS.map(c=>`<option ${F.cat===c[0]?'selected':''}>${esc(c[0])}</option>`).join('')}</select></div>
 <button class="btn sm" id="fclr">Limpar filtros</button></aside>
 <div><div class="tb"><div><h1 style="font-size:30px;font-weight:900;font-stretch:115%">${F.q?`Resultados para “${esc(F.q)}”`:F.cat?esc(F.cat):'Todos os arquivos'}</h1><div class="mu" style="font-size:14px" id="fcount"></div></div><div style="display:flex;gap:8px"><button class="btn fbtn" id="fbtn">Filtros</button><select class="sel" id="fsort" aria-label="Ordenar"><option value="pop">Mais baixados</option><option value="new">Mais recentes</option><option value="az">A–Z</option></select></div></div>
-${(!U()||U().plan==='gratis')?`<div class="ad"><div><small>Anúncio</small><div><b>Sua marca aqui</b> — anuncie para designers de todo o Brasil.</div></div><a class="btn ye sm" href="#planos">Remover anúncios com Premium</a></div>`:''}
+
 ${demoNote()}<div class="grid" id="fgrid"></div></div></div></div>`;
 $('#fsort').value=F.sort;drawGrid()}
 function drawGrid(){const l=filtered();$('#fcount').textContent=nf(l.length)+' arquivos';$('#fgrid').innerHTML=l.length?l.map(card).join(''):`<div class="empty">Nenhum arquivo encontrado. Tente outra busca ou limpe os filtros.</div>`}
@@ -233,7 +246,8 @@ function openFile(id){const f=FILES.find(x=>x.id===id)||DEMO.find(x=>x.id===id);
 let act,note='';
 if(!u){act=`<a class="btn go w100" href="#cadastrar" data-close>Cadastre-se grátis para baixar</a>`;note=`<div class="lim">Já tem conta? <a class="lnk" href="#entrar" data-close>Entrar</a></div>`}
 else if(f.demo){act=`<button class="btn w100" disabled>Arquivo de exemplo</button>`;note=`<div class="note">Este cartão é só um exemplo. Os arquivos reais aparecem no catálogo assim que forem publicados.</div>`}
-else if(f.pro&&!S.usage?.premium_access&&f.author_id!==u.id){act=`<button class="btn ye w100" data-goplans>${ic('crown')}Assine para baixar — a partir de R$ 34,90</button>`;note=`<div class="note">Este é um arquivo Premium. No plano Grátis você baixa só arquivos marcados como Grátis.</div>`}
+else if(f.pro&&!S.usage?.premium_access&&!u.is_admin&&f.author_id!==u.id){act=`<button class="btn ye w100" data-goplans>${ic('crown')}Assine para baixar — a partir de R$ 34,90</button>`;note=`<div class="note">Este é um arquivo Premium. No plano Grátis você baixa só arquivos marcados como Grátis.</div>`}
+else if(u.is_admin){act=`<button class="btn pri w100" data-dl="${esc(id)}">${ic('dl')}Baixar arquivo</button>`;note=`<div class="lim">Conta da equipe: download sem limite</div>`}
 else{const left=lim-dlUsed(),again=S.got.includes(id);act=(left>0||again)?`<button class="btn pri w100" data-dl="${esc(id)}">${ic('dl')}Baixar arquivo</button>`:`<button class="btn w100" disabled>Limite diário atingido</button>`;note=`<div class="lim">${Math.max(0,left)} de ${lim} downloads restantes hoje${again?' · baixar de novo em 24h não conta':''}</div>`}
 modal(`<div class="dg"><div class="pv">${th(f)}</div><div class="inf"><div style="display:flex;gap:8px;flex-wrap:wrap">${lic(f)}<span class="tag fmt">${esc(f.fmt)}</span></div><h2 style="margin-top:12px">${esc(f.t)}</h2>${f.desc?`<p class="mu" style="margin:10px 0 0;white-space:pre-line">${esc(f.desc)}</p>`:''}
 <dl class="kv"><dt>Enviado por</dt><dd>${autor(f)}</dd><dt>Categoria</dt><dd>${esc(f.cat)}</dd><dt>Formato</dt><dd>${f.fmt==='PSD'?'Photoshop (.psd) com camadas':f.fmt==='Vídeo'?'Template de vídeo':esc(f.fmt)}</dd><dt>Tamanho</dt><dd>${String(f.size).replace('.',',')} MB</dd><dt>Downloads</dt><dd>${nf(f.dl)}</dd><dt>Licença</dt><dd>Uso pessoal e comercial</dd></dl>
@@ -241,11 +255,11 @@ ${act}${note}<button class="btn gh w100" style="margin-top:10px" data-fav="${esc
 async function doDownload(id){const f=FILES.find(x=>x.id===id);const b=$('[data-dl]');if(b){b.disabled=true;b.textContent='Preparando…'}
  const {data,error}=await sb.rpc('register_download',{p_file:id});
  if(error){toast(ERR[errCode(error)]||'Não foi possível baixar agora. Tente de novo.');openFile(id);return}
- const {data:s,error:e2}=await sb.storage.from(data.bucket).createSignedUrl(data.path,300,{download:true});
- if(e2||!s){toast('Não foi possível gerar o link do arquivo. Tente de novo.');openFile(id);return}
- if(S.usage)S.usage.downloads_today=S.usage.daily_downloads-data.remaining;
+ let link;if(data.storage==='b2'){try{link=await fileLink(data.bucket,data.path,data.path.split('/').pop())}catch(e){toast('Não foi possível gerar o link do arquivo. Tente de novo.');openFile(id);return}}
+ else{const {data:s,error:e2}=await sb.storage.from(data.bucket).createSignedUrl(data.path,300,{download:true});if(e2||!s){toast('Não foi possível gerar o link do arquivo. Tente de novo.');openFile(id);return}link=s.signedUrl}
+ if(S.usage&&!U()?.is_admin)S.usage.downloads_today=Math.max(0,S.usage.daily_downloads-data.remaining);
  if(!S.got.includes(id)){S.got.unshift(id);if(f)f.dl++}
- location.href=s.signedUrl;toast('Download iniciado');openFile(id)}
+ location.href=link;toast('Download iniciado');openFile(id)}
 async function toggleFav(id){if(!U()){close();location.hash='entrar';return}
  if(id.startsWith('a')&&DEMO.some(x=>x.id===id)){toast('Arquivos de exemplo não podem ser salvos.');return}
  const on=S.favs.includes(id);
@@ -256,11 +270,11 @@ async function toggleFav(id){if(!U()){close();location.hash='entrar';return}
 /* ===== AUTH ===== */
 const googleIco=`<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>`;
 const gBtn=t=>CFG.google?`<button type="button" class="btn w100" data-google>${googleIco}${t}</button><div class="orc">ou com e-mail</div>`:'';
-function authSide(t){return `<div class="ab"><div><img src="img/logo.webp" alt="PSD Brasil" width="560" height="180"><h2>${t}</h2><ul><li>${ic('check')}+2 milhões de arquivos para baixar</li><li>${ic('check')}Agentes de IA para designers</li><li>${ic('check')}Drive para guardar e enviar seus PSDs</li></ul></div><div class="mini">${DEMO.slice(0,4).map(f=>th(f,'4/5')).join('')}</div></div>`}
+function authSide(t){return `<div class="ab"><div><img src="img/logo.webp" alt="PSD Brasil" width="560" height="180"><h2>${t}</h2><ul><li>${ic('check')}PSDs, mockups, fontes e PNGs editáveis</li><li>${ic('check')}Arquivos grátis para começar hoje</li><li>${ic('check')}Drive para guardar e publicar seus PSDs</li></ul></div><div class="mini">${DEMO.slice(0,4).map(f=>th(f,'4/5')).join('')}</div></div>`}
 function renderEntrar(){$('[data-view=entrar]').innerHTML=`<div class="auth">${authSide('Bem-vindo de volta')}<div class="af"><form class="fc" id="flogin" novalidate><h1>Entrar</h1><p class="s">Ainda não tem conta? <a class="lnk" href="#cadastrar">Cadastre-se grátis</a></p>
 ${gBtn('Continuar com Google')}
 <div class="fl"><label for="le">E-mail</label><input class="in" id="le" type="email" autocomplete="email" placeholder="voce@email.com"></div>
-<div class="fl"><label for="lp">Senha</label><input class="in" id="lp" type="password" autocomplete="current-password" placeholder="Sua senha"></div>
+<div class="fl"><label for="lp">Senha</label><div class="pw"><input class="in" id="lp" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" data-eye aria-label="Mostrar senha" title="Mostrar senha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
 <div style="text-align:right;margin:-4px 0 6px"><a class="lnk" href="#entrar" id="forgot" style="font-size:14px">Esqueci minha senha</a></div>
 <div class="err" id="lerr" role="alert"></div><button class="btn pri w100" id="lbtn">Entrar</button></form></div></div>`}
 function renderCadastrar(){const pend=S.pending&&planOf(S.pending);$('[data-view=cadastrar]').innerHTML=`<div class="auth">${authSide('Crie sua conta grátis')}<div class="af"><form class="fc" id="fsign" novalidate><h1>Criar conta</h1><p class="s">Já tem conta? <a class="lnk" href="#entrar">Entrar</a></p>
@@ -268,9 +282,9 @@ ${pend?`<div class="note ye" style="margin:-8px 0 16px">Depois do cadastro você
 ${gBtn('Cadastrar com Google')}
 <div class="fl"><label for="sn">Nome</label><input class="in" id="sn" autocomplete="name" placeholder="Seu nome"></div>
 <div class="fl"><label for="se">E-mail</label><input class="in" id="se" type="email" autocomplete="email" placeholder="voce@email.com"></div>
-<div class="fl"><label for="sp">Senha</label><input class="in" id="sp" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></div>
+<div class="fl"><label for="sp">Senha</label><div class="pw"><input class="in" id="sp" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"><button type="button" data-eye aria-label="Mostrar senha" title="Mostrar senha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
 <div class="fl"><label for="sr">Você é</label><select class="in" id="sr"><option>Designer</option><option>Social media</option><option>Agência ou estúdio</option><option>Igreja ou ministério</option><option>Estudante</option></select></div>
-<label class="chk"><input type="checkbox" id="st">Li e aceito os Termos de uso e a Política de privacidade</label>
+<label class="chk"><input type="checkbox" id="st"><span>Li e aceito os <a href="#termos" target="_blank">Termos de uso</a> e a <a href="#privacidade" target="_blank">Política de privacidade</a></span></label>
 <div class="err" id="serr" role="alert"></div><button class="btn go w100" id="sbtn">Criar conta grátis</button></form></div></div>`}
 const okMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 function newPassModal(){modal(`<h2 style="font-size:24px;padding-right:40px">Criar nova senha</h2><form id="fnew" novalidate><div class="fl" style="margin-top:16px"><label for="np">Nova senha</label><input class="in" id="np" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></div><div class="err" id="nerr" role="alert"></div><button class="btn pri w100">Salvar nova senha</button></form>`,1)}
@@ -300,19 +314,19 @@ async function shrink(blob,w=320){try{const b=await createImageBitmap(blob),h=Ma
 async function psdThumb(file,w){try{const buf=await file.slice(0,Math.min(file.size,16e6)).arrayBuffer(),v=new DataView(buf);if(v.getUint32(0)!==0x38425053)return null;let o=26;o+=4+v.getUint32(o);const end=o+4+v.getUint32(o);o+=4;
 while(o+12<end&&o+12<buf.byteLength){if(v.getUint32(o)!==0x3842494D)return null;const id=v.getUint16(o+4);o+=6;let nl=1+v.getUint8(o);if(nl%2)nl++;o+=nl;const sz=v.getUint32(o);o+=4;if(id===1036)return await shrink(new Blob([buf.slice(o+28,o+sz)],{type:'image/jpeg'}),w);o+=sz+(sz%2)}}catch(e){}return null}
 async function makeThumb(f,w){const ext=(f.name.split('.').pop()||'').toUpperCase();if(/^image\/(png|jpe?g|webp|gif)$/.test(f.type))return shrink(f,w);if(ext==='PSD')return psdThumb(f,w);return null}
-async function getDrive(id){const f=S.drive.find(x=>x.id===id);if(!f)return;const {data,error}=await sb.storage.from('drive').createSignedUrl(f.storage_path,300,{download:f.name});if(error){toast('Não foi possível gerar o link.');return}location.href=data.signedUrl}
+async function getDrive(id){const f=S.drive.find(x=>x.id===id);if(!f)return;if(f.storage==='b2'){try{location.href=await fileLink('drive',f.storage_path,f.name)}catch(e){toast('Não foi possível gerar o link.')}return}const {data,error}=await sb.storage.from('drive').createSignedUrl(f.storage_path,300,{download:f.name});if(error){toast('Não foi possível gerar o link.');return}location.href=data.signedUrl}
 function pubForm(id){const f=S.drive.find(x=>x.id===id);if(!f)return;const fmt=FMT_EXT[(f.ext||'').toUpperCase()]||'PSD';
 modal(`<h2 style="font-size:24px;padding-right:40px">Publicar na comunidade</h2><p class="mu" style="font-size:15px">${esc(f.name)}</p><form id="pubf" data-id="${f.id}"><div class="fl"><label for="pt">Título</label><input class="in" id="pt" maxlength="140" value="${esc(f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' '))}"></div><div class="fl"><label for="pc">Categoria</label><select class="in" id="pc">${CATS.map(c=>`<option>${esc(c[0])}</option>`).join('')}</select></div><div class="fl"><label for="pf">Formato</label><select class="in" id="pf">${['PSD','PNG','Vetor','Mockup','Fonte','Vídeo'].map(x=>`<option${x===fmt?' selected':''}>${x}</option>`).join('')}</select></div><div class="fl"><label for="pl">Licença</label><select class="in" id="pl"><option value="0">Grátis para todos</option><option value="1">Só para assinantes Premium</option></select></div><label class="chk"><input type="checkbox" id="pa">Confirmo que o arquivo é meu e que tenho direito de publicá-lo</label><div class="err" id="perr" role="alert"></div><button class="btn go w100">Enviar para revisão</button></form>`,1)}
 async function doPublish(id){const it=S.drive.find(x=>x.id===id);if(!it)return;if(!$('#pa').checked){$('#perr').textContent='Confirme que o arquivo é seu para publicar.';return}
  const title=$('#pt').value.trim();if(title.length<2){$('#perr').textContent='Dê um título ao arquivo.';return}
- const {data:fr,error}=await sb.from('files').insert({title,category:$('#pc').value,format:$('#pf').value,is_premium:$('#pl').value==='1',source:'comunidade',author_id:U().id,status:'em_analise',bucket:'drive',storage_path:it.storage_path,preview_path:it.thumb_path,size_bytes:it.size_bytes}).select('id').single();
+ const {data:fr,error}=await sb.from('files').insert({title,category:$('#pc').value,format:$('#pf').value,is_premium:$('#pl').value==='1',source:'comunidade',author_id:U().id,status:'em_analise',bucket:'drive',storage_path:it.storage_path,preview_path:it.thumb_path,size_bytes:it.size_bytes,storage:it.storage||'supabase'}).select('id').single();
  if(error){$('#perr').textContent='Não foi possível enviar agora. Tente de novo.';return}
  await sb.from('drive_items').update({file_id:fr.id}).eq('id',it.id);it.file_id=fr.id;close();renderDrive();toast('Enviado para revisão da equipe')}
 function confirmDel(id){const f=S.drive.find(x=>x.id===id);if(!f)return;modal(`<h2 style="font-size:22px;padding-right:40px">Excluir arquivo?</h2><p class="mu">${esc(f.name)} será apagado do seu Drive${f.file_id?' e removido da comunidade':''}. Não dá para desfazer.</p><div style="display:flex;gap:10px;margin-top:16px"><button class="btn" data-close>Cancelar</button><button class="btn" style="background:var(--rd);border:0;color:#fff" data-dodel="${f.id}">Excluir</button></div>`,1)}
 async function doDelete(id){const f=S.drive.find(x=>x.id===id);if(!f)return;
  if(f.file_id)await sb.from('files').delete().eq('id',f.file_id);
- const {error}=await sb.storage.from('drive').remove([f.storage_path]);
- if(error){toast('Não foi possível excluir agora.');return}
+ if(f.storage==='b2'){try{await fapi('/delete',{bucket:'drive',path:f.storage_path})}catch(e){toast('Não foi possível excluir agora.');return}}
+ else{const {error}=await sb.storage.from('drive').remove([f.storage_path]);if(error){toast('Não foi possível excluir agora.');return}}
  if(f.thumb_path)await sb.storage.from('previas').remove([f.thumb_path]);
  await sb.from('drive_items').delete().eq('id',id);
  S.drive=S.drive.filter(x=>x.id!==id);if(S.usage)S.usage.drive_used=Math.max(0,S.usage.drive_used-f.size_bytes);close();renderDrive();toast('Arquivo excluído')}
@@ -343,22 +357,34 @@ ${Q.length?`<div style="display:flex;gap:10px;justify-content:flex-end;margin-to
 <div class="qc"><span>Antes de publicar</span><ul class="tips"><li>${ic('check')}Publique só arquivos seus ou que você tem direito de distribuir</li><li>${ic('check')}PSDs com miniatura salva ganham prévia automática</li><li>${ic('check')}Títulos claros ajudam quem busca</li></ul></div></aside></div></div>`;
 const dz=$('#dz2');['dragenter','dragover'].forEach(x=>dz.addEventListener(x,e=>{e.preventDefault();dz.classList.add('hv')}));['dragleave','drop'].forEach(x=>dz.addEventListener(x,e=>{e.preventDefault();dz.classList.remove('hv')}));dz.addEventListener('drop',e=>{if(!upBusy)addQueue(e.dataTransfer.files)})}
 function setQ(q,st,msg){q.st=st;q.msg=msg;const el=document.querySelector(`[data-qi="${q.id}"]`);if(!el)return;el.classList.toggle('ok',st==='ok');el.classList.toggle('er',st==='erro');const s=el.querySelector('.qs');if(s)s.textContent=msg}
-async function xhrUpload(bucket,path,file,onp){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('login');
- return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',`${CFG.supabaseUrl}/storage/v1/object/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`);
- x.setRequestHeader('Authorization','Bearer '+session.access_token);x.setRequestHeader('apikey',CFG.supabaseAnonKey);x.setRequestHeader('x-upsert','false');x.setRequestHeader('Content-Type',file.type||'application/octet-stream');
+/* arquivos grandes: Backblaze B2 pelo Worker do Cloudflare (ou Supabase, se o Worker não estiver configurado) */
+const FAPI=(CFG.filesApi||'').replace(/\/$/,'');
+async function fapi(route,body){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('login_required');
+ const r=await fetch(FAPI+route,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('http '+r.status));return j}
+function xhrPut(url,file,onp,hdr={}){return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('PUT',url);for(const k in hdr)x.setRequestHeader(k,hdr[k]);
  x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};x.onload=()=>x.status<300?res():rej(new Error(x.status+' '+x.responseText));x.onerror=()=>rej(new Error('rede'));x.send(file)})}
+/* devolve onde o arquivo ficou guardado: 'b2' ou 'supabase' */
+async function xhrUpload(bucket,path,file,onp){
+ if(FAPI){const {url}=await fapi('/upload',{bucket,path,size:file.size});await xhrPut(url,file,onp);return 'b2'}
+ const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('login');
+ await new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',`${CFG.supabaseUrl}/storage/v1/object/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`);
+ x.setRequestHeader('Authorization','Bearer '+session.access_token);x.setRequestHeader('apikey',CFG.supabaseAnonKey);x.setRequestHeader('x-upsert','false');x.setRequestHeader('Content-Type',file.type||'application/octet-stream');
+ x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};x.onload=()=>x.status<300?res():rej(new Error(x.status+' '+x.responseText));x.onerror=()=>rej(new Error('rede'));x.send(file)});return 'supabase'}
+const upErr=e=>{const m=String(e?.message||'');return /too_large/.test(m)?'Maior do que o limite do seu plano':/no_space/.test(m)?'Sem espaço no Drive do seu plano':/admin_only|forbidden/.test(m)?'Sem permissão para enviar este arquivo':/login/.test(m)?'Entre de novo na sua conta':/413|size|exceed|too large/i.test(m)?'Acima do limite que o servidor aceita hoje':'Falha no envio. Tente de novo.'};
+async function fileLink(bucket,path,name){const {url}=await fapi('/ticket',{bucket,path,name});return url}
 async function runQueue(){const u=U(),us=S.usage;if(!u||!us||upBusy)return;const maxf=Math.min(us.max_file_bytes,MAXUP);upBusy=true;renderEnviar();let ok=0;
 for(const q of Q){if(q.st!=='pronto'||q.file.size>maxf)continue;
  if(q.pub&&q.title.trim().length<2){setQ(q,'erro','Dê um título para publicar na comunidade');q.st='pronto';continue}
  if(us.drive_used+q.file.size>us.drive_bytes){setQ(q,'erro','Sem espaço no Drive do seu plano');continue}
  setQ(q,'enviando','Enviando… 0%');const path=`${u.id}/${uid()}-${safeName(q.file.name)}`;
- try{await xhrUpload('drive',path,q.file,p=>{q.pct=p;const b=document.querySelector(`[data-qp="${q.id}"]`);if(b)b.style.width=(p*100).toFixed(1)+'%';const s=document.querySelector(`[data-qs="${q.id}"]`);if(s)s.textContent=`Enviando… ${Math.round(p*100)}%`})}
- catch(e){const m=String(e.message);setQ(q,'erro',/^413|size|exceed/i.test(m)?'Arquivo maior do que o servidor aceita':'Falha no envio. Tente de novo.');continue}
+ let st;try{st=await xhrUpload('drive',path,q.file,p=>{q.pct=p;const b=document.querySelector(`[data-qp="${q.id}"]`);if(b)b.style.width=(p*100).toFixed(1)+'%';const s=document.querySelector(`[data-qs="${q.id}"]`);if(s)s.textContent=`Enviando… ${Math.round(p*100)}%`})}
+ catch(e){setQ(q,'erro',upErr(e));continue}
  let thumb=null;if(q.thumb){thumb=`${u.id}/${uid()}.jpg`;const {error}=await sb.storage.from('previas').upload(thumb,q.thumb,{contentType:'image/jpeg'});if(error)thumb=null}
- const {data:row,error:e2}=await sb.from('drive_items').insert({name:q.file.name,size_bytes:q.file.size,ext:q.ext,storage_path:path,thumb_path:thumb}).select().single();
+ const {data:row,error:e2}=await sb.from('drive_items').insert({name:q.file.name,size_bytes:q.file.size,ext:q.ext,storage_path:path,thumb_path:thumb,storage:st}).select().single();
  if(e2){setQ(q,'erro','Enviado, mas não registrado. Tente de novo.');continue}
  let msg='Salvo no seu Drive';
- if(q.pub){const {data:fr,error:e3}=await sb.from('files').insert({title:q.title.trim(),category:q.cat,format:q.fmt,is_premium:q.pro,source:'comunidade',author_id:u.id,status:'em_analise',bucket:'drive',storage_path:path,preview_path:thumb,size_bytes:q.file.size}).select('id').single();
+ if(q.pub){const {data:fr,error:e3}=await sb.from('files').insert({title:q.title.trim(),category:q.cat,format:q.fmt,is_premium:q.pro,source:'comunidade',author_id:u.id,status:'em_analise',bucket:'drive',storage_path:path,preview_path:thumb,size_bytes:q.file.size,storage:st}).select('id').single();
   if(!e3){await sb.from('drive_items').update({file_id:fr.id}).eq('id',row.id);row.file_id=fr.id;msg='Salvo no seu Drive · enviado para revisão da comunidade'}else msg='Salvo no seu Drive · não deu para enviar à comunidade agora'}
  S.drive.unshift({...row,th:pubUrl(thumb)});us.drive_used+=q.file.size;q.pct=1;setQ(q,'ok',msg);ok++}
 upBusy=false;renderEnviar();if(ok)toast(`${ok} arquivo${ok>1?'s':''} enviado${ok>1?'s':''}`)}
@@ -384,9 +410,7 @@ function renderConta(){const v=$('[data-view=conta]'),u=U();if(!u){location.hash
 v.innerHTML=`<div class="wrap pg"><div class="ph"><div><h1>Minha conta</h1><p>${esc(u.email)}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${u.handle?`<a class="btn" href="#@${esc(u.handle)}">${ic('user')}Ver meu perfil público</a>`:''}<button class="btn gh" id="logout">Sair</button></div></div>
 <div class="tabs" role="tablist">${[['perfil','Perfil'],['plano','Plano e uso'],['seguranca','Segurança']].map(t=>`<button role="tab" class="${CT===t[0]?'on':''}" data-ct="${t[0]}">${t[1]}</button>`).join('')}<a class="tabl" href="#config">${ic('gear')}Configurações</a></div><div id="ctc"></div></div>`;
 const c=$('#ctc');
-if(CT==='plano'){c.innerHTML=`<div class="qc" style="padding:24px"><span>Plano atual</span><b style="font-size:30px">${esc(p.n)}</b><p class="mu" style="margin:0 0 16px">${u.plan==='gratis'?'Arquivos grátis, 3 downloads por dia e 20 créditos de IA por mês.':`R$ ${p.p}/mês · ${p.dl} downloads por dia · ${nf(p.ia)} créditos de IA · Drive de ${p.gb} GB`}</p><a class="btn ${u.plan==='gratis'?'ye':''}" href="#planos">${u.plan==='gratis'?'Seja Premium':'Mudar de plano'}</a></div>
-<div class="qt" style="margin-top:14px"><div class="qc"><span>Downloads hoje</span><b>${dlUsed()} <small class="mu" style="font-size:15px">de ${us.daily_downloads}</small></b><div class="bar"><i style="width:${Math.min(100,dlUsed()/us.daily_downloads*100)}%"></i></div></div><div class="qc"><span>Drive</span><b>${fsz(us.drive_used)} <small class="mu" style="font-size:15px">de ${fsz(us.drive_bytes)}</small></b><div class="bar"><i style="width:${Math.min(100,us.drive_used/us.drive_bytes*100).toFixed(1)}%"></i></div></div><div class="qc"><span>Créditos de IA</span><b>${nf(u.credits)} <small class="mu" style="font-size:15px">de ${nf(us.ai_credits)}</small></b><div class="bar"><i style="width:${Math.min(100,u.credits/us.ai_credits*100)}%"></i></div></div></div>
-<div class="qc" style="margin-top:14px"><span>Membro desde</span><b style="font-size:18px">${esc(new Date(u.created_at).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}</b></div>`;return}
+if(CT==='plano'){contaPlano(c);return}
 if(CT==='seguranca'){c.innerHTML=`<form class="wsp" id="fpass" novalidate style="max-width:520px"><h3>Trocar senha</h3><div class="fl" style="margin-top:12px"><label for="np2">Nova senha</label><input class="in" id="np2" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></div><div class="err" id="pserr" role="alert"></div><button class="btn pri">Salvar nova senha</button></form>`;return}
 PF=PF||{name:u.name||'',handle:u.handle||'',role:u.role||'',bio:u.bio||'',location:u.location||'',avatar_path:u.avatar_path||null,banner_path:u.banner_path||null,orig_avatar:u.avatar_path||null,orig_banner:u.banner_path||null,av:{},bn:{},links:{...(u.links||{})}};
 c.innerHTML=`<div class="ac-g"><form class="wsp" id="fprof" novalidate>
@@ -399,6 +423,36 @@ c.innerHTML=`<div class="ac-g"><form class="wsp" id="fprof" novalidate>
 <div class="prev"><div class="mu" style="font-size:13px;margin-bottom:8px">Prévia do seu perfil público</div><div id="pfprev"></div></div></div>`;
 $('#pn').value=PF.name;$('#ph2').value=PF.handle;$('#prl').value=PF.role;$('#ploc').value=PF.location;$('#pbio').value=PF.bio;$('#bioc').textContent=PF.bio.length;
 $$('[data-lk]').forEach(i=>i.value=PF.links[i.dataset.lk]||'');paintEditors();drawPrev()}
+/* ===== CONTA → PLANO, USO E EQUIPE ===== */
+const dBR=d=>new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+const ubar=(t,used,max,fmt,extra='')=>`<div class="qc"><span>${t}</span><b>${fmt(used)} <small class="mu" style="font-size:15px">de ${fmt(max)}</small></b><div class="bar"><i style="width:${max?Math.min(100,used/max*100).toFixed(1):0}%"></i></div>${extra}</div>`;
+async function contaPlano(c){const u=U(),us=usageOr(),p=planOf(u.plan),paid=u.plan!=='gratis',memb=us.team_role==='membro',dono=us.team_role==='dono';
+ const val=paid?(us.plan_until?`Válido até <b>${dBR(us.plan_until)}</b>`:'Sem data de vencimento'):'Plano gratuito, sem vencimento';
+ const venc=us.plan_until&&(new Date(us.plan_until)-Date.now())<7*864e5;
+ c.innerHTML=`<div class="pc-top"><div class="qc pc-cur"><span>${memb?'Plano da sua equipe':'Plano atual'}</span><b style="font-size:30px">${esc(p.n)}</b><p class="mu" style="margin:2px 0 0">${memb?`Você usa o plano da equipe de <b>${esc(us.team_owner_name||'')}</b>.`:val}</p>${venc&&!memb?`<div class="note ye">Seu plano vence em breve. Fale com a equipe para renovar e não voltar ao Grátis.</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${memb?`<button class="btn gh" data-tleave>Sair da equipe</button>`:`<a class="btn ${paid?'':'ye'}" href="#planos">${paid?'Mudar de plano':ic('crown')+'Seja Premium'}</a>`}</div></div>
+ <div class="qc"><span>O que seu plano inclui</span><ul class="pinc">${p.f.map(feat).map(x=>`<li${x.soon?' class="soon"':''}>${ic('check')}<span>${esc(x.t)}${x.soon?' <em class="sn">em breve</em>':''}</span></li>`).join('')}</ul></div></div>
+ <div class="qt" style="margin-top:14px">${ubar(dono||memb?'Downloads hoje (equipe)':'Downloads hoje',dlUsed(),us.daily_downloads,nf,'<small class="mu">Renova à meia-noite (Brasília)</small>')}${ubar(dono||memb?'Drive da equipe':'Drive',us.drive_used,us.drive_bytes,fsz,`<small class="mu">Até ${fsz(us.max_file_bytes)} por arquivo</small>`)}${ubar('Créditos de IA'+(dono||memb?' (equipe)':''),u.credits,us.ai_credits,nf,'<small class="mu">Renovam todo dia 1º · agentes em breve</small>')}</div>
+ <div id="teamBox"></div>
+ <div class="qc" style="margin-top:14px"><span>Membro desde</span><b style="font-size:18px">${esc(new Date(u.created_at).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}))}</b></div>`;
+ if(sb&&(dono||memb))teamBox()}
+async function teamBox(){const el=$('#teamBox');if(!el)return;el.innerHTML='<div class="qc" style="margin-top:14px"><div class="empty">Carregando equipe…</div></div>';
+ const {data:t,error}=await sb.rpc('team_info');if(!$('#teamBox'))return;if(error||!t){el.innerHTML='<div class="qc" style="margin-top:14px">Não foi possível carregar a equipe. Confira se a atualização 05 do banco foi aplicada.</div>';return}
+ const n=t.members.length,full=n>=t.seats;
+ el.innerHTML=`<div class="wsp" style="margin-top:14px"><div class="sh" style="margin:0 0 14px"><div><h3 style="font-size:22px">Equipe</h3><p class="mu" style="margin:4px 0 0">${n} de ${t.seats} pessoas · downloads, créditos e Drive são da equipe toda</p></div></div>
+ <div class="tml">${t.members.map(m=>`<div class="tm"><div class="av" style="width:42px;height:42px">${initial(m.name)}</div><div><b>${esc(m.name||'Sem nome')}${m.owner?' <span class="tag fmt">Dono</span>':''}</b><small>${m.email?esc(m.email)+' · ':''}${nf(m.downloads_today)} download${m.downloads_today==1?'':'s'} hoje</small></div>${t.is_owner&&!m.owner?`<button class="btn sm gh" data-trm="${m.id}">Remover</button>`:''}</div>`).join('')}</div>
+ ${t.is_owner?(full?'<p class="mu" style="margin:14px 0 0">A equipe está completa.</p>':`<form id="ftadd" class="tadd" novalidate><input class="in" id="tae" type="email" placeholder="E-mail da pessoa (ela precisa ter conta grátis)" aria-label="E-mail do novo membro"><button class="btn pri">Adicionar</button></form><div class="err" id="taerr" role="alert"></div>`):''}
+ ${t.is_owner?`<div class="sh" style="margin:24px 0 10px"><div><h3 style="font-size:18px">Histórico dos últimos 30 dias</h3></div></div><div id="thist" class="mu">Carregando…</div>`:''}</div>`;
+ if(t.is_owner)teamHist()}
+async function teamHist(){const el=$('#thist');const {data:h,error}=await sb.rpc('team_history',{p_days:30});if(!el)return;if(error){el.textContent='Histórico indisponível.';return}
+ const when=d=>new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ el.innerHTML=`<div class="th2"><div><h4>Quem baixou</h4>${h.downloads.length?h.downloads.slice(0,40).map(d=>`<div class="hr"><b>${esc(d.quem)}</b><span>${esc(d.arquivo)}</span><time>${when(d.quando)}</time></div>`).join(''):'<p class="mu">Nenhum download ainda.</p>'}</div><div><h4>Quem gastou créditos</h4>${h.creditos.length?h.creditos.slice(0,40).map(d=>`<div class="hr"><b>${esc(d.quem)}</b><span>${nf(d.creditos)} créditos</span><time>${when(d.quando)}</time></div>`).join(''):'<p class="mu">Nenhum crédito usado ainda.</p>'}</div></div>`}
+const TERR={user_not_found:'Não achamos uma conta com esse e-mail. Peça para a pessoa criar a conta grátis primeiro.',already_in_team:'Essa pessoa já faz parte de uma equipe.',has_plan:'Essa pessoa tem um plano pago próprio. Ela precisa estar no Grátis para entrar na equipe.',team_full:'A equipe já está completa.',is_self:'Você já é o dono da equipe.',not_business:'Equipe só existe no Premium Business.',not_owner:'Só o dono da equipe pode fazer isso.'};
+async function teamAdd(){const em=$('#tae').value.trim().toLowerCase(),er=$('#taerr');er.textContent='';if(!okMail(em))return er.textContent='Digite um e-mail válido.';
+ const b=$('#ftadd button');b.disabled=true;b.textContent='Adicionando…';const {data,error}=await sb.rpc('team_add',{p_email:em});b.disabled=false;b.textContent='Adicionar';
+ if(error){const k=Object.keys(TERR).find(k=>String(error.message).includes(k));er.textContent=TERR[k]||'Não foi possível adicionar agora.';return}
+ toast(`${data.name||em} entrou na equipe`);teamBox()}
+async function teamRemove(id,self){const {error}=await sb.rpc('team_remove',{p_uid:id});if(error){toast('Não foi possível concluir.');return}
+ if(self){toast('Você saiu da equipe');await loadUser((await sb.auth.getSession()).data.session);renderActs();renderConta()}else{toast('Pessoa removida da equipe');teamBox()}}
 const PK={avatar:'av',banner:'bn'};
 const imgURL=k=>PF[PK[k]].url||(PF[k+'_path']?pubPerfil(PF[k+'_path']):'');
 function phBtns(k){const has=!!imgURL(k),f=k==='banner'?'fban':'fav';return has?`<button type="button" class="btn sm" data-ph="adj:${k}">${ic('crop')}Ajustar</button><label class="btn sm" for="${f}">${ic('img')}Trocar</label><button type="button" class="btn sm gh" data-ph="rm:${k}">${ic('trash')}Remover</button>`:`<label class="btn sm" for="${f}">${ic('up')}${k==='banner'?'Adicionar banner':'Adicionar foto'}</label>`}
@@ -499,11 +553,11 @@ function aqSet(q,st,msg){q.st=st;q.msg=msg;const el=document.querySelector(`[dat
 async function admPublish(){if(admBusy)return;admBusy=true;admEnviar($('#admc'));let ok=0;
 for(const q of ADMQ){if(q.st!=='pronto'||q.file.size>MAXUP)continue;if(q.title.trim().length<2){aqSet(q,'erro','Dê um título ao arquivo');q.st='pronto';continue}
  aqSet(q,'enviando','Enviando… 0%');const id=uid(),path=`${id}/${safeName(q.file.name)}`;
- try{await xhrUpload('arquivos',path,q.file,p=>{q.pct=p;const b=document.querySelector(`[data-aqb="${q.id}"]`);if(b)b.style.width=(p*100).toFixed(1)+'%';const s=document.querySelector(`[data-aqs="${q.id}"]`);if(s)s.textContent=`Enviando… ${Math.round(p*100)}%`})}
- catch(e){aqSet(q,'erro',/^413|size|exceed/i.test(String(e.message))?'Arquivo maior do que o servidor aceita':'Falha no envio. Tente de novo.');continue}
+ let st;try{st=await xhrUpload('arquivos',path,q.file,p=>{q.pct=p;const b=document.querySelector(`[data-aqb="${q.id}"]`);if(b)b.style.width=(p*100).toFixed(1)+'%';const s=document.querySelector(`[data-aqs="${q.id}"]`);if(s)s.textContent=`Enviando… ${Math.round(p*100)}%`})}
+ catch(e){aqSet(q,'erro',upErr(e));continue}
  let prev=null;if(q.prev){prev=`equipe/${id}.jpg`;const {error:pe}=await sb.storage.from('previas').upload(prev,q.prev,{contentType:'image/jpeg'});if(pe)prev=null}
  const tags=q.tags.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean).slice(0,15);
- const {error}=await sb.from('files').insert({title:q.title.trim(),category:q.cat,format:q.fmt,is_premium:q.pro,featured:q.feat,description:q.desc.trim()||null,tags,source:'equipe',author_id:U().id,status:'publicado',bucket:'arquivos',storage_path:path,preview_path:prev,size_bytes:q.file.size});
+ const {error}=await sb.from('files').insert({title:q.title.trim(),category:q.cat,format:q.fmt,is_premium:q.pro,featured:q.feat,description:q.desc.trim()||null,tags,source:'equipe',author_id:U().id,status:'publicado',bucket:'arquivos',storage_path:path,preview_path:prev,size_bytes:q.file.size,storage:st});
  if(error){aqSet(q,'erro','Enviado, mas não registrado. Confira a atualização 04 do banco.');continue}
  q.pct=1;aqSet(q,'ok','Publicado no catálogo');ok++}
 admBusy=false;await loadCatalog();admEnviar($('#admc'));if(ok)toast(`${ok} arquivo${ok>1?'s':''} publicado${ok>1?'s':''}`)}
@@ -540,15 +594,21 @@ async function admSaveEdit(){const r=ADMCACHE.find(x=>x.id===ADMEDIT?.id),er=$('
  const {error}=await sb.from('files').update(row).eq('id',r.id);if(error)return er.textContent='Não foi possível salvar.';Object.assign(r,row);close();admDrawList();loadCatalog();toast('Arquivo atualizado')}
 function admDelAsk(id){const r=ADMCACHE.find(x=>x.id===id);if(!r)return;modal(`<h2 style="font-size:22px;padding-right:44px">Excluir arquivo?</h2><p class="mu">“${esc(r.title)}” sai do catálogo${r.bucket==='arquivos'?' e o arquivo é apagado do servidor':''}. Não dá para desfazer.</p><div style="display:flex;gap:10px;margin-top:16px"><button class="btn" data-close>Cancelar</button><button class="btn" style="background:var(--rd);border:0;color:#fff" data-adelok="${r.id}">Excluir</button></div>`,1)}
 async function admDel(id){const r=ADMCACHE.find(x=>x.id===id);if(!r)return;const {error}=await sb.from('files').delete().eq('id',id);if(error)return toast('Não foi possível excluir.');
- if(r.bucket==='arquivos')await sb.storage.from('arquivos').remove([r.storage_path]);if(r.preview_path?.startsWith('equipe/'))await sb.storage.from('previas').remove([r.preview_path]);
+ if(r.bucket==='arquivos'){if(r.storage==='b2')await fapi('/delete',{bucket:'arquivos',path:r.storage_path}).catch(()=>{});else await sb.storage.from('arquivos').remove([r.storage_path])}if(r.preview_path?.startsWith('equipe/'))await sb.storage.from('previas').remove([r.preview_path]);
  ADMCACHE=ADMCACHE.filter(x=>x.id!==id);close();admDrawList();loadCatalog();toast('Arquivo excluído')}
 
 /* usuários e planos */
-async function admUsuarios(c){c.innerHTML=`<div class="admf"><div class="sb" style="flex:1"><svg class="i mu"><use href="#i-search"/></svg><input id="auq" placeholder="Buscar por nome, e-mail ou @" value="${esc(AU)}" aria-label="Buscar usuários"></div></div><div id="aul" class="adm"><div class="empty">Carregando…</div></div><p class="hint" style="margin-top:12px">Enquanto o pagamento não é integrado, mude o plano de quem assinou por aqui. Os créditos de IA do novo plano entram na hora.</p>`;admUsersLoad()}
+async function admUsuarios(c){c.innerHTML=`<div class="admf"><div class="sb" style="flex:1"><svg class="i mu"><use href="#i-search"/></svg><input id="auq" placeholder="Buscar por nome, e-mail ou @" value="${esc(AU)}" aria-label="Buscar usuários"></div></div><div id="aul" class="adm"><div class="empty">Carregando…</div></div><p class="hint" style="margin-top:12px">Enquanto o pagamento não é integrado, ative aqui o plano de quem pagou, com a validade certa. Ao vencer, a conta volta sozinha para o Grátis. Cada mudança fica no histórico de assinaturas.</p>`;admUsersLoad()}
 async function admUsersLoad(){const el=$('#aul');if(!el)return;const {data,error}=await sb.rpc('admin_users',{q:AU.trim()});
  if(error){el.innerHTML='<div class="empty">Não foi possível carregar. Confira se a atualização 04 do banco foi aplicada.</div>';return}
- el.innerHTML=data.length?data.map(x=>`<div class="fr2 ur"><div class="av" style="width:48px;height:48px">${initial(x.name)}</div><div><b>${esc(x.name||'Sem nome')} ${x.is_admin?'<span class="tag" style="background:rgba(49,168,255,.15);color:var(--cy)">Admin</span>':''}</b><small>${esc(x.email)}${x.handle?' · @'+esc(x.handle):''} · desde ${new Date(x.created_at).toLocaleDateString('pt-BR')} · ${nf(x.arquivos)} arquivos · ${nf(x.downloads)} downloads</small></div><div class="ac"><select class="sel" data-uplan="${x.id}" aria-label="Plano de ${esc(x.name||x.email)}">${[FREE,...PLANS].map(p=>`<option value="${p.id}"${p.id===x.plan?' selected':''}>${esc(p.n)}</option>`).join('')}</select></div></div>`).join(''):'<div class="empty">Ninguém encontrado.</div>'}
-async function admSetPlan(id,plan,sel){sel.disabled=true;const {error}=await sb.rpc('admin_set_plan',{uid:id,new_plan:plan});sel.disabled=false;if(error){toast('Não foi possível mudar o plano.');admUsersLoad();return}toast(`Plano alterado para ${planOf(plan).n}`);if(id===U().id){await loadUser((await sb.auth.getSession()).data.session);renderActs()}}
+ el.innerHTML=data.length?data.map(x=>`<div class="fr2 ur"><div class="av" style="width:48px;height:48px">${initial(x.name)}</div><div><b>${esc(x.name||'Sem nome')} ${x.is_admin?'<span class="tag" style="background:rgba(49,168,255,.15);color:var(--cy)">Admin</span>':''}</b><small>${esc(x.email)}${x.handle?' · @'+esc(x.handle):''} · desde ${new Date(x.created_at).toLocaleDateString('pt-BR')} · ${nf(x.arquivos)} arquivos · ${nf(x.downloads)} downloads</small></div><div class="ac"><span class="pbadge${x.plan==='gratis'?'':' pro'}">${esc(planOf(x.plan).n)}</span>${x.plan_until?`<small class="mu">até ${new Date(x.plan_until).toLocaleDateString('pt-BR')}</small>`:''}${x.team_owner?'<small class="mu">membro de equipe</small>':''}<button class="btn sm" data-uplan="${x.id}" data-uname="${esc(x.name||x.email)}" data-ucur="${x.plan}">Mudar plano</button></div></div>`).join(''):'<div class="empty">Ninguém encontrado.</div>'}
+function admPlanModal(id,name,cur){modal(`<h2 style="font-size:24px;padding-right:40px">Mudar plano</h2><p class="mu" style="margin:6px 0 16px">${esc(name)}</p><form id="fuplan" novalidate data-uid="${id}"><div class="fl"><label for="upl">Plano</label><select class="in" id="upl">${[FREE,...PLANS].map(p=>`<option value="${p.id}"${p.id===cur?' selected':''}>${esc(p.n)}${p.id==='gratis'?'':' — R$ '+p.p+'/mês'}</option>`).join('')}</select></div><div class="fl"><label for="upd">Validade</label><select class="in" id="upd"><option value="30">30 dias (mensal)</option><option value="90">90 dias (trimestral)</option><option value="365">1 ano (anual)</option><option value="7">7 dias (teste)</option><option value="0">Sem vencimento (cortesia)</option></select></div><div class="fl"><label for="upv">Valor recebido (opcional)</label><input class="in" id="upv" inputmode="decimal" placeholder="Ex.: 49,90"></div><div class="fl"><label for="upn">Observação (opcional)</label><input class="in" id="upn" maxlength="200" placeholder="Ex.: PIX recebido em 31/12"></div><div class="err" id="uperr" role="alert"></div><button class="btn pri w100">Salvar plano</button></form>`,1)}
+async function admSetPlan(){const f=$('#fuplan'),id=f.dataset.uid,plan=$('#upl').value,days=+$('#upd').value,v=$('#upv').value.trim().replace(/\./g,'').replace(',','.'),amount=v?Math.round(parseFloat(v)*100):null;
+ if(v&&!(amount>=0)){$('#uperr').textContent='Valor inválido.';return}
+ const b=f.querySelector('button');b.disabled=true;b.textContent='Salvando…';
+ const {error}=await sb.rpc('admin_set_plan',{uid:id,new_plan:plan,days:plan==='gratis'?null:(days||null),amount_cents:amount,note:$('#upn').value.trim()||null});
+ b.disabled=false;b.textContent='Salvar plano';if(error){$('#uperr').textContent='Não foi possível mudar o plano. Confira se a atualização 05 do banco foi aplicada.';return}
+ close();toast(`Plano alterado para ${planOf(plan).n}`);admUsersLoad();if(id===U().id){await loadUser((await sb.auth.getSession()).data.session);renderActs()}}
 
 /* ===== CONFIGURAÇÕES ===== */
 function renderConfig(){const v=$('[data-view=config]'),u=U();
@@ -584,7 +644,9 @@ ${opt('Sair','Encerrar a sessão neste aparelho',`<button type="button" class="b
 let io=null,rvT=null;
 function reveal(){const root=document.documentElement;if(reduced()){root.classList.remove('js-rv');return}root.classList.add('js-rv');
  io=io||new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.add('vis');io.unobserve(el);setTimeout(()=>{el.style.transitionDelay=''},1000)}),{rootMargin:'0px 0px -6% 0px',threshold:.06});
- let n=0;$$('.view.on .sh,.view.on .card,.view.on .cat,.view.on .st,.view.on .pl,.view.on .fbar,.view.on .cta,.view.on .faq details,.view.on .band2>*,.view.on .qt .qc,.view.on .cfgc,.view.on .lock,.view.on .sc,.view.on .fr2,.view.on .pf-ban').forEach(el=>{if(el.classList.contains('rv'))return;el.classList.add('rv');el.style.transitionDelay=(n++%6)*55+'ms';io.observe(el)})}
+ let n=0;$$('.view.on .sh,.view.on .card:not(.mq .card),.view.on .cat,.view.on .st,.view.on .pl,.view.on .fbar,.view.on .cta,.view.on .faq details,.view.on .band2>*,.view.on .qt .qc,.view.on .cfgc,.view.on .lock,.view.on .sc,.view.on .fr2,.view.on .pf-ban').forEach(el=>{if(el.classList.contains('rv'))return;el.classList.add('rv');el.style.transitionDelay=(n++%6)*55+'ms';io.observe(el)});clearTimeout(rvC);rvC=setTimeout(rvCheck,1200)}
+let rvC=0;function rvCheck(){$$('.rv:not(.vis)').forEach(el=>{const b=el.getBoundingClientRect();if(b.top<innerHeight&&b.bottom>0){el.classList.add('vis');io?.unobserve(el)}})}
+addEventListener('scroll',()=>{clearTimeout(rvC);rvC=setTimeout(rvCheck,250)},{passive:true});
 new MutationObserver(()=>{clearTimeout(rvT);rvT=setTimeout(reveal,40)}).observe($('#app'),{childList:true,subtree:true});
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.chip,.seg button');if(!b||reduced())return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,sp=document.createElement('span');sp.className='rp';sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),650)});
 const hdr=$('header'),topB=$('#totop');addEventListener('scroll',()=>{const y=scrollY;hdr.classList.toggle('sc',y>8);topB.classList.toggle('on',y>700)},{passive:true});topB.onclick=()=>toTop();
@@ -592,18 +654,47 @@ $('.hero').addEventListener('pointermove',e=>{if(reduced())return;const h=e.curr
 if(matchMedia('(pointer:fine)').matches){document.addEventListener('pointermove',e=>{if(reduced())return;const c=e.target.closest?.('.card');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--ry',(((e.clientX-r.left)/r.width-.5)*7).toFixed(2)+'deg');c.style.setProperty('--rx',((.5-(e.clientY-r.top)/r.height)*7).toFixed(2)+'deg')},{passive:true});
  document.addEventListener('pointerout',e=>{const c=e.target.closest?.('.card');if(c&&!c.contains(e.relatedTarget)){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}})}
 
+/* ===== PÁGINAS LEGAIS ===== */
+const LEGAL_UPD='31 de dezembro de 2026';
+const mailC=()=>CFG.contato?`<a href="mailto:${esc(CFG.contato)}">${esc(CFG.contato)}</a>`:'o contato informado no site';
+const LEGAL={
+termos:['Termos de uso',()=>`<p>Estes termos valem para quem usa o PSD Brasil (o "site"), com ou sem conta. Ao criar uma conta você concorda com eles.</p>
+<h2>1. O que é o PSD Brasil</h2><p>Uma comunidade e banco de arquivos para designers: PSDs, mockups, fontes, PNGs e outros arquivos editáveis enviados pela equipe do site e por criadores da comunidade, além de um Drive para guardar e publicar seus arquivos.</p>
+<h2>2. Sua conta</h2><ul><li>Para criar conta você precisa ter 18 anos ou autorização do seu responsável legal.</li><li>Use dados verdadeiros e guarde sua senha. O que for feito com a sua conta é responsabilidade sua.</li><li>Podemos suspender contas que violem estes termos, enviem conteúdo de terceiros sem autorização ou tentem burlar os limites dos planos.</li></ul>
+<h2>3. Planos e limites</h2><ul><li>O plano Grátis permite baixar arquivos marcados como Grátis, dentro do limite diário.</li><li>Os planos Premium (Lite, Pro, Plus e Business) liberam os arquivos Premium e os limites descritos na página de Planos.</li><li>O plano pago vale pelo período contratado. Ao vencer sem renovação, a conta volta para o Grátis; seus arquivos do Drive não são apagados, mas você só envia novos arquivos dentro do espaço do Grátis.</li><li>Recursos marcados como "em breve" estão em construção e entram no plano quando forem lançados, sem custo extra. Eles não fazem parte do que é entregue hoje.</li><li>No Premium Business, o dono da conta pode incluir até 10 pessoas, que dividem downloads, créditos e Drive. O dono pode ver o histórico de downloads e de créditos da equipe.</li><li>Você pode cancelar quando quiser; o acesso continua até o fim do período já pago. Compras feitas pela internet podem ser desistidas em até 7 dias, conforme o Código de Defesa do Consumidor.</li></ul>
+<h2>4. Licença dos arquivos</h2><ul><li>Arquivos baixados podem ser usados em projetos pessoais e comerciais, inclusive para clientes.</li><li>Não é permitido revender, redistribuir, compartilhar ou publicar o arquivo editável original (como está ou com poucas mudanças), nem colocá-lo em outros bancos de arquivos.</li><li>Fotos, marcas, logotipos e pessoas que aparecem em prévias e mockups servem só de exemplo e não fazem parte da licença.</li></ul>
+<h2>5. Arquivos que você envia</h2><ul><li>Você só pode enviar arquivos que criou ou que tem direito de distribuir.</li><li>Ao publicar na comunidade, você continua dono do arquivo e autoriza o PSD Brasil a exibi-lo e a disponibilizá-lo para download nas condições destes termos.</li><li>A equipe revisa os envios e pode recusar ou remover qualquer arquivo.</li><li>Arquivos guardados no seu Drive e não publicados são privados.</li></ul>
+<h2>6. O que não é permitido</h2><p>Conteúdo ilegal, de ódio, sexual, violento, que viole direitos de terceiros, vírus ou arquivos maliciosos, e o uso de robôs para baixar arquivos em massa.</p>
+<h2>7. Responsabilidade</h2><p>Trabalhamos para manter o site no ar e os arquivos íntegros, mas o serviço pode ter interrupções. Confira cada arquivo antes de entregar um trabalho.</p>
+<h2>8. Mudanças e contato</h2><p>Podemos atualizar estes termos e avisaremos no site quando houver mudança importante. Dúvidas: ${mailC()}.</p>`],
+privacidade:['Política de privacidade',()=>`<p>Esta política explica quais dados o PSD Brasil coleta, para quê e quais são os seus direitos, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+<h2>1. Dados que coletamos</h2><ul><li><b>Conta:</b> nome, e-mail, senha (guardada de forma criptografada) e o que você faz (designer, social media etc.).</li><li><b>Perfil:</b> foto, banner, @, cidade, bio e links que você decidir preencher. O perfil público pode ser visto por qualquer pessoa, a menos que você o desligue em Configurações.</li><li><b>Uso:</b> arquivos que você baixa, favorita, envia ao Drive ou publica, e o seu plano.</li><li><b>Preferências:</b> cor, tamanho do texto e outras escolhas, guardadas no seu aparelho e na sua conta.</li></ul>
+<h2>2. Para que usamos</h2><ul><li>Criar e manter sua conta e fazer o login.</li><li>Aplicar os limites do seu plano (downloads por dia, espaço do Drive).</li><li>Mostrar seus arquivos publicados e seu perfil na comunidade.</li><li>Atender pedidos de suporte e avisar sobre mudanças importantes.</li></ul><p>Não vendemos seus dados e não usamos anúncios de terceiros que rastreiam você.</p>
+<h2>3. Com quem compartilhamos</h2><p>Os dados ficam no Supabase (banco de dados e armazenamento de arquivos), com servidores nos Estados Unidos, e o site é hospedado no GitHub Pages. Esses serviços tratam os dados só para fazer o site funcionar. Também podemos informar dados quando a lei exigir.</p>
+<h2>4. No Premium Business</h2><p>O dono da equipe vê o nome, o e-mail e o histórico de downloads e de créditos de quem está na equipe dele.</p>
+<h2>5. Por quanto tempo</h2><p>Enquanto sua conta existir. Se você pedir a exclusão, apagamos a conta e os arquivos do seu Drive, guardando só o que a lei obrigar.</p>
+<h2>6. Seus direitos</h2><p>Você pode pedir a confirmação e o acesso aos seus dados, a correção, a exclusão, a portabilidade e informações sobre com quem compartilhamos. Boa parte você mesmo edita em Minha conta. Para o resto, escreva para ${mailC()}.</p>
+<h2>7. Cookies e armazenamento</h2><p>Usamos o armazenamento do navegador só para manter você conectado e lembrar suas preferências. Não usamos cookies de publicidade.</p>
+<h2>8. Segurança</h2><p>O acesso aos dados é protegido por regras no banco: cada pessoa só vê o próprio Drive e os próprios dados. Mesmo assim, nenhum sistema é 100% seguro; use uma senha forte e só sua.</p>`],
+direitos:['Direitos autorais',()=>`<p>O PSD Brasil respeita os direitos de quem cria. Todo arquivo da comunidade passa por revisão antes de ser publicado, mas erros podem acontecer.</p>
+<h2>Encontrou um arquivo seu publicado sem autorização?</h2><p>Escreva para ${mailC()} com:</p><ul><li>o link ou o nome do arquivo no PSD Brasil;</li><li>a prova de que a obra é sua (arquivo original, publicação anterior, portfólio);</li><li>seu nome e um contato.</li></ul><p>Tiramos o arquivo do ar enquanto analisamos e respondemos em até 5 dias úteis. Contas que enviam conteúdo de terceiros de forma repetida são encerradas.</p>
+<h2>Arquivos da equipe PSD Brasil</h2><p>Os arquivos marcados como "Equipe PSD Brasil" são criados pela equipe do site. A licença de uso está nos <a href="#termos">Termos de uso</a>.</p>`]};
+function renderLegal(k){const L=LEGAL[k];$('[data-view=legal]').innerHTML=`<div class="wrap pg"><article class="legal"><nav>${Object.entries(LEGAL).map(([id,v])=>`<a class="chip${id===k?' on':''}" href="#${id}">${v[0]}</a>`).join('')}</nav><h1>${L[0]}</h1><p class="upd">Atualizado em ${LEGAL_UPD}</p>${L[1]()}</article></div>`;document.title=L[0]+' — PSD Brasil'}
+
 /* ===== ROTEADOR ===== */
 const R={config:renderConfig,inicio:renderHome,arquivos:renderArquivos,agentes:renderAgentes,sites:renderSites,drive:renderDrive,enviar:renderEnviar,planos:renderPlanos,entrar:renderEntrar,cadastrar:renderCadastrar,conta:renderConta,admin:renderAdmin};
 function render(keepScroll){let r=decodeURIComponent(location.hash.slice(1)),arg=null;
-if(r.startsWith('@')&&r.length>1){arg=r.slice(1);r='perfil'}else if(!R[r])r='inicio';
-if((r==='entrar'||r==='cadastrar')&&U()){location.hash='drive';return}
+if(r.startsWith('@')&&r.length>1){arg=r.slice(1);r='perfil'}else if(LEGAL[r]){arg=r;r='legal'}else if(!R[r])r='inicio';
+if(r!=='legal')document.title='PSD Brasil — PSDs editáveis, mockups e arquivos para designers';
+if((r==='entrar'||r==='cadastrar')&&U()){location.hash='inicio';return}
 $$('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===r));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));$('#nav').classList.remove('open');
-if(r==='perfil'){if(sb)renderPerfil(arg)}else R[r]();if(!keepScroll)toTop(true)}
+if(r==='perfil'){if(sb)renderPerfil(arg)}else if(r==='legal')renderLegal(arg);else R[r]();if(!keepScroll)toTop(true)}
 addEventListener('hashchange',()=>render());
 
 /* ===== EVENTOS ===== */
 document.addEventListener('click',async e=>{const t=e.target,c=s=>t.closest(s);let x;
 if(c('[data-close]')||t.id==='ov'){close();if(!c('a'))return}
+if(x=c('[data-eye]')){const i=x.parentElement.querySelector('input');const show=i.type==='password';i.type=show?'text':'password';x.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');x.style.color=show?'var(--cy)':'';return}
 if(c('a.au'))return;
 if(c('[data-sortnew]')){F.sort='new';F.q='';F.cat='';F.fmt=[];F.lic='';F.src=''}
 if(x=c('[data-q]')){F.q=x.dataset.q;F.cat='';F.fmt=[];F.lic='';F.src=''}
@@ -613,6 +704,10 @@ if(c('[data-q],[data-cat],[data-src]')&&location.hash==='#arquivos'){renderArqui
 if(x=c('.card')){openFile(x.dataset.id);return}
 if(x=c('[data-plan]')){choosePlan(x.dataset.plan);return}
 if(c('[data-goplans]')){close();location.hash='planos';return}
+if(x=c('[data-uplan]')){admPlanModal(x.dataset.uplan,x.dataset.uname,x.dataset.ucur);return}
+if(x=c('[data-trm]')){teamRemove(x.dataset.trm,false);return}
+if(c('[data-tleave]')){modal(`<h2 style="font-size:22px;padding-right:40px">Sair da equipe?</h2><p class="mu">Sua conta volta para o plano Grátis. Seus arquivos do Drive continuam com você.</p><div style="display:flex;gap:8px;margin-top:16px"><button class="btn gh" data-close>Cancelar</button><button class="btn" data-tleave2>Sair da equipe</button></div>`,1);return}
+if(c('[data-tleave2]')){close();teamRemove(U().id,true);return}
 if(x=c('[data-dl]')){doDownload(x.dataset.dl);return}
 if(x=c('[data-fav]')){toggleFav(x.dataset.fav);return}
 if(x=c('[data-dt]')){DT=x.dataset.dt;renderDrive();return}
@@ -665,7 +760,6 @@ if(t.id==='afin'){admAdd([...t.files]);t.value='';return}
 if(t.dataset.aqp){const q=ADMQ.find(y=>y.id===t.dataset.aqp),f=t.files[0];t.value='';if(!q||!f)return;shrink(f,900).then(b=>{if(!b)return toast('Não foi possível ler essa imagem.');q.prev=b;q.custom=true;if(q.turl)URL.revokeObjectURL(q.turl);q.turl=URL.createObjectURL(b);const el=document.querySelector(`[data-aqt="${q.id}"]`);if(el){el.style.backgroundImage=`url('${q.turl}')`;el.textContent=''}});return}
 if(t.dataset.af){const q=ADMQ.find(y=>y.id===t.dataset.aqi);if(!q)return;const f=t.dataset.af;if(f==='feat')q.feat=t.checked;else if(f==='pro')q.pro=t.value==='1';else q[f]=t.value;return}
 if(t.id==='afs'||t.id==='afo'){AF.st=$('#afs').value;AF.src=$('#afo').value;admArquivos($('#admc'));return}
-if(t.dataset.uplan){admSetPlan(t.dataset.uplan,t.value,t);return}
 if(t.id==='aedf'&&ADMEDIT){const f=t.files[0];t.value='';if(!f)return;shrink(f,900).then(b=>{if(!b)return toast('Não foi possível ler essa imagem.');ADMEDIT.prev=b;$('#aedp').style.backgroundImage=`url('${URL.createObjectURL(b)}')`});return}
 if(t.id==='fban'||t.id==='fav'||t.id==='crf'){const f=t.files[0],k=t.id==='crf'?CR?.kind:t.id==='fban'?'banner':'avatar';t.value='';if(!f||!k)return;if(!/^image\/(png|jpe?g|webp)$/.test(f.type))return toast('Escolha uma imagem JPG, PNG ou WebP.');openCropper(f,k);return}
 if(t.dataset.pt){savePrefs({[t.dataset.pt]:t.checked});return}
@@ -676,11 +770,13 @@ document.addEventListener('submit',async e=>{const t=e.target;e.preventDefault()
 if(t.id==='bigsearch'){goSearch($('#bq').value,'');return}
 if(t.id==='pubf'){doPublish(t.dataset.id);return}
 if(t.id==='faed'){admSaveEdit();return}
+if(t.id==='fuplan'){admSetPlan();return}
+if(t.id==='ftadd'){teamAdd();return}
 if(t.id==='fprof'){saveProfile();return}
 if(t.id==='flogin'){const em=$('#le').value.trim().toLowerCase(),pw=$('#lp').value,er=$('#lerr');if(!okMail(em))return er.textContent='Digite um e-mail válido.';if(!pw)return er.textContent='Digite sua senha.';
- const b=$('#lbtn');b.disabled=true;const {error}=await sb.auth.signInWithPassword({email:em,password:pw});b.disabled=false;if(error)er.textContent=authErr(error);return}
+ const b=$('#lbtn');b.disabled=true;b.textContent='Entrando…';er.textContent='';const {error}=await sb.auth.signInWithPassword({email:em,password:pw});b.disabled=false;b.textContent='Entrar';if(error)er.textContent=authErr(error);return}
 if(t.id==='fsign'){const n=$('#sn').value.trim(),em=$('#se').value.trim().toLowerCase(),pw=$('#sp').value,er=$('#serr');if(n.length<2)return er.textContent='Digite seu nome.';if(!okMail(em))return er.textContent='Digite um e-mail válido.';if(pw.length<8)return er.textContent='A senha precisa ter no mínimo 8 caracteres.';if(!$('#st').checked)return er.textContent='Aceite os termos para continuar.';
- const b=$('#sbtn');b.disabled=true;const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:n,role:$('#sr').value},emailRedirectTo:SITE}});b.disabled=false;
+ const b=$('#sbtn');b.disabled=true;b.textContent='Criando sua conta…';er.textContent='';const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:n,role:$('#sr').value},emailRedirectTo:SITE}});b.disabled=false;b.textContent='Criar conta grátis';
  if(error)return er.textContent=authErr(error);
  if(!data.session){$('#fsign').innerHTML=`<h1>Confirme seu e-mail</h1><p class="s">Enviamos um link de confirmação para <b>${esc(em)}</b>. Abra o e-mail, clique no link e depois entre com sua senha.</p><a class="btn pri w100" href="#entrar">Ir para Entrar</a>`}return}
 if(t.id==='fnew'||t.id==='fpass'){const pw=(t.id==='fnew'?$('#np'):$('#np2')).value,er=t.id==='fnew'?$('#nerr'):$('#pserr');if(pw.length<8)return er.textContent='A senha precisa ter no mínimo 8 caracteres.';const {error}=await sb.auth.updateUser({password:pw});if(error)return er.textContent=authErr(error);if(t.id==='fnew')close();else t.reset();toast('Senha atualizada');return}
@@ -688,15 +784,16 @@ if(t.id==='fnew'||t.id==='fpass'){const pw=(t.id==='fnew'?$('#np'):$('#np2')).va
 
 /* ===== INÍCIO ===== */
 F.sort=P.ordem;applyPrefs();renderActs();render();
+{const y=$('#ano');if(y)y.textContent=new Date().getFullYear();const fs=$('#fsup');if(fs&&CFG.instagram)fs.insertAdjacentHTML('beforeend',`<a href="https://www.instagram.com/${esc(String(CFG.instagram).replace(/^@/,''))}/" target="_blank" rel="noopener">Instagram</a>`);if(fs&&CFG.contato)fs.insertAdjacentHTML('beforeend',`<a href="mailto:${esc(CFG.contato)}">Fale com a equipe</a>`)}
 if(!sb){toast('Configuração do servidor ausente: preencha o config.js.',8000);return}
-loadCatalog().then(()=>render(true));
+Promise.all([loadPlans(),loadCatalog()]).then(()=>render(true));
 let first=true;
 sb.auth.onAuthStateChange((ev,session)=>{setTimeout(async()=>{
  if(ev==='PASSWORD_RECOVERY')newPassModal();
  if(ev==='TOKEN_REFRESHED')return;
  await loadUser(session);
  renderActs();
- if(ev==='SIGNED_IN'&&!first){const p=S.pending;setPending(null);if(p&&p!=='gratis'){location.hash='planos';setTimeout(()=>choosePlan(p),80);return}if(/^#(entrar|cadastrar)$/.test(location.hash)||!location.hash){location.hash='drive';return}}
+ if(ev==='SIGNED_IN'&&!first){const p=S.pending;setPending(null);if(p&&p!=='gratis'){location.hash='planos';setTimeout(()=>choosePlan(p),80);return}if(/^#(entrar|cadastrar)$/.test(location.hash)||!location.hash){toast(`Olá, ${(U()?.name||'').split(' ')[0]}! Você está conectado.`);location.hash=U()?.is_admin?'admin':'inicio';return}}
  if(ev==='SIGNED_OUT'){S.favs=[];PF=null}
  first=false;if(!upBusy)render(true)},0)});
 })();
