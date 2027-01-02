@@ -640,13 +640,13 @@ function drawPerfil(){const p=CP,v=$('[data-view=perfil]');if(!p||!v)return;cons
  const links=linksHTML(p.links);
  v.innerHTML=`<div class="cp"><div class="cp-ban">${ban}</div><div class="cp-in">
 <div class="cp-head"><div class="cp-av"${au?` style="background-image:url('${esc(au)}')"`:''}>${au?'':initial(p.name)}${p.verified?`<span class="cp-vf" title="Perfil verificado">${lu('badge')}</span>`:''}</div>
-<div class="cp-id"><h1>${esc(p.name||p.handle||'Criador')}</h1><div class="cp-h">${p.handle?`@${esc(p.handle)}`:''}${p.role?`<i></i>${esc(p.role)}`:''}</div>
+<div class="cp-id"><h1>${esc(p.name||p.handle||'Criador')}</h1><div class="cp-h">${[p.handle?'@'+esc(p.handle):'',p.role?esc(p.role):''].filter(Boolean).join('<i></i>')}</div>
 <div class="cp-rt"><div class="cp-st${canRate?' can':''}">${stars}</div><b>${r?nota(r):'—'}</b><span>${p.ratings?`(${plural(p.ratings,'avaliação','avaliações')})`:'Sem avaliações ainda'}</span>${my?`<em>Sua nota: ${my}</em>`:canRate?'<em>Clique nas estrelas para avaliar</em>':''}</div></div>
 <div class="cp-act">${acts}</div></div>
 <div class="cp-stats">${stat('layers',p.files,'Arquivos')}${stat('download',p.downloads,'Downloads')}${stat('heart',p.likes,'Curtidas')}${stat('users',p.followers,'Seguidores')}</div>
 <div class="cp-body"><aside class="cp-card"><h3>Sobre</h3>${p.bio?`<p class="cp-bio">${esc(p.bio)}</p>`:`<p class="cp-bio mu2">${own?'Conte quem você é e o que você cria em Editar perfil.':'Este criador ainda não escreveu uma bio.'}</p>`}
 <ul class="cp-meta">${p.location?`<li>${lu('pin')}${esc(p.location)}</li>`:''}${since?`<li>${lu('cal')}No PSD Brasil desde ${since}</li>`:''}</ul>${links?`<div class="cp-links">${links}</div>`:''}</aside>
-<section><div class="cp-sh"><h2>Arquivos de ${esc((p.name||p.handle||'').split(' ')[0]||'criador')}</h2><span>${plural(files.length,'arquivo','arquivos')}</span></div>${files.length?`<div class="grid">${files.map(card).join('')}</div>`:`<div class="cp-card cp-none">${lu('layers')}<p>${own?'Você ainda não publicou arquivos.':'Nenhum arquivo publicado ainda.'}</p>${own?`<a class="cb or" href="#enviar">Enviar arquivos</a>`:''}</div>`}</section></div>
+<section><div class="cp-sh"><h2>Arquivos de ${esc((p.name||p.handle||'criador').length>22?(p.name||p.handle).split(' ')[0]:(p.name||p.handle||'criador'))}</h2><span>${plural(files.length,'arquivo','arquivos')}</span></div>${files.length?`<div class="grid">${files.map(card).join('')}</div>`:`<div class="cp-card cp-none">${lu('layers')}<p>${own?'Você ainda não publicou arquivos.':'Nenhum arquivo publicado ainda.'}</p>${own?`<a class="cb or" href="#enviar">Enviar arquivos</a>`:''}</div>`}</section></div>
 </div></div>`}
 async function cpRefresh(){const {data}=await sb.rpc('creator_profile',{p_key:String(CP.id)});if(data){CP=data;drawPerfil()}}
 async function cpFollow(){const me=U();if(!me){location.hash='entrar';return toast('Entre para seguir criadores.')}const on=CP.following;
