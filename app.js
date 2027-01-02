@@ -180,7 +180,7 @@ async function savePrefs(patch,quiet){Object.assign(P,patch);try{localStorage.se
 
 /* ===== ARQUIVOS DO BANCO → CARTÕES ===== */
 function fromDb(r,au){const h=Math.abs(hash(r.id));return {id:r.id,t:r.title,cat:r.category,fmt:r.format,pro:r.is_premium,com:r.source==='comunidade',
- aut:r.source==='comunidade'?'@'+(au[r.author_id]?.display||'criador'):'Equipe PSD Brasil',handle:au[r.author_id]?.handle||'',auname:au[r.author_id]?.name||'',auav:au[r.author_id]?.avatar_path||'',aupub:au[r.author_id]?.pub!==false,auver:!!au[r.author_id]?.verified,big:r.title.split(/\s+/)[0],sub:r.category,lay:[0,1,3,2][h%4],pal:h%PAL.length,ra:'4/5',
+ aut:r.source==='comunidade'?'@'+(au[r.author_id]?.display||'criador'):'Equipe PSD Brasil',handle:au[r.author_id]?.handle||'',auname:au[r.author_id]?.name||'',auav:au[r.author_id]?.avatar_path||'',aupub:au[r.author_id]?.pub!==false,auver:!!au[r.author_id]?.verified,aurt:Number(au[r.author_id]?.rating||0),aurn:Number(au[r.author_id]?.ratings||0),big:r.title.split(/\s+/)[0],sub:r.category,lay:[0,1,3,2][h%4],pal:h%PAL.length,ra:'4/5',
  dl:r.downloads,size:Math.max(.1,+(r.size_bytes/1048576).toFixed(1)),date:-new Date(r.created_at).getTime(),prev:pubUrl(r.preview_path),status:r.status,author_id:r.author_id,feat:!!r.featured,desc:r.description||'',tags:r.tags||[]}}
 async function loadPlans(){if(!sb)return;const {data,error}=await sb.from('plans').select('*').order('sort');if(error||!data?.length||!('features' in data[0]))return;
  const money=c=>(c/100).toFixed(2).replace('.',','),mxs=b=>b>=1073741824?Math.round(b/1073741824)+' GB':Math.round(b/1048576)+' MB';
@@ -192,7 +192,7 @@ async function loadCatalog(){if(!sb)return;
  if(error||!all)return;
  const data=all.filter(r=>r.status==='publicado'||(me&&r.author_id===me&&r.status==='em_analise'));
  const ids=[...new Set(data.map(r=>r.author_id).filter(Boolean))],au={};
- if(ids.length){const {data:a}=await sb.from('authors').select('id,display,handle,name,avatar_path,pub,verified').in('id',ids);(a||[]).forEach(x=>au[x.id]=x)}
+ if(ids.length){const {data:a}=await sb.from('authors').select('id,display,handle,name,avatar_path,pub,verified,rating,ratings').in('id',ids);(a||[]).forEach(x=>au[x.id]=x)}
  FILES=data.map(r=>fromDb(r,au));REAL=true;CATREADY=true}
 let CATREADY=false;
 async function loadUser(session){
@@ -216,7 +216,7 @@ const inner=[`<i class="gl"></i><small>${s}</small><b>${B}</b>${f.fmt?`<em>${f.f
 `<div class="dv"><i>${B}</i></div><small>${s}</small>`,
 `<b>Aa</b><small>${B}</small><code>ABCDEFG abcdefg 0123</code>`][f.lay];
 return `<div class="th l${f.lay}" style="${st}">${inner}</div>`}
-const autor=f=>f.com?(f.aupub&&f.author_id?`<a class="au" href="#@${esc(f.handle||f.author_id)}" data-close>${esc(f.handle?'@'+f.handle:(f.auname||f.aut))}</a>`:esc(f.aut)):'<span class="vf">✔</span> Equipe PSD Brasil';
+const autor=f=>(f.com?(f.aupub&&f.author_id?`<a class="au" href="#@${esc(f.handle||f.author_id)}" data-close>${esc(f.handle?'@'+f.handle:(f.auname||f.aut))}</a>`:esc(f.aut)):'<span class="vf">✔</span> Equipe PSD Brasil')+(isTop(f.aurt,f.aurn)?lu('award','topi'):'');
 const lic=f=>f.status==='em_analise'?`<span class="tag rev">Em análise · só você vê</span>`:f.pro?`<span class="tag pro">${ic('crown')}Premium</span>`:`<span class="tag free">Grátis</span>`;
 function card(f){return `<article class="card" data-id="${esc(f.id)}" tabindex="0"><div style="position:relative"><span class="lic">${lic(f)}</span>${th(f)}</div><div class="cm"><h3>${esc(f.t)}</h3><div class="tg">${f.feat?'<span class="tag" style="background:rgba(255,210,31,.15);color:var(--ye)">★ Destaque</span>':''}<span class="tag fmt">${esc(f.fmt)}</span><span class="tag fmt">${esc(f.cat)}</span></div><div class="row"><span>${autor(f)}</span><span>${ic('dl')} ${nf(f.dl)}</span></div></div></article>`}
 const demoNote=()=>'';
@@ -614,8 +614,12 @@ pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" c
 cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
 pencil:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
 ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
+award:'<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
 link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'};
 const lu=(n,c='')=>`<svg class="lu ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LU[n]}</svg>`;
+/* selo Criador Top: nota 4,7 ou mais, com pelo menos 3 avaliações (uma nota só não basta) */
+const TOPNOTA=4.7,TOPMIN=3,isTop=(r,n)=>Number(r)>=TOPNOTA&&Number(n)>=TOPMIN;
+const topTag=sm=>`<span class="toptag${sm?' sm':''}" title="Nota 4,7 ou mais com pelo menos ${TOPMIN} avaliações">${lu('award')}Criador Top</span>`;
 const nota=v=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const plural=(n,s,p)=>`${nf(n)} ${n===1?s:p}`;
 const pkey=p=>p.handle||p.id;
@@ -640,7 +644,7 @@ function drawPerfil(){const p=CP,v=$('[data-view=perfil]');if(!p||!v)return;cons
  const links=linksHTML(p.links);
  v.innerHTML=`<div class="cp"><div class="cp-ban">${ban}</div><div class="cp-in">
 <div class="cp-head"><div class="cp-av"${au?` style="background-image:url('${esc(au)}')"`:''}>${au?'':initial(p.name)}${p.verified?`<span class="cp-vf" title="Perfil verificado">${lu('badge')}</span>`:''}</div>
-<div class="cp-id"><h1>${esc(p.name||p.handle||'Criador')}</h1><div class="cp-h">${[p.handle?'@'+esc(p.handle):'',p.role?esc(p.role):''].filter(Boolean).join('<i></i>')}</div>
+<div class="cp-id"><div class="cp-nm"><h1>${esc(p.name||p.handle||'Criador')}</h1>${isTop(p.rating,p.ratings)?topTag():''}</div><div class="cp-h">${[p.handle?'@'+esc(p.handle):'',p.role?esc(p.role):''].filter(Boolean).join('<i></i>')}</div>
 <div class="cp-rt"><div class="cp-st${canRate?' can':''}">${stars}</div><b>${r?nota(r):'—'}</b><span>${p.ratings?`(${plural(p.ratings,'avaliação','avaliações')})`:'Sem avaliações ainda'}</span>${my?`<em>Sua nota: ${my}</em>`:canRate?'<em>Clique nas estrelas para avaliar</em>':''}</div></div>
 <div class="cp-act">${acts}</div></div>
 <div class="cp-stats">${stat('layers',p.files,'Arquivos')}${stat('download',p.downloads,'Downloads')}${stat('heart',p.likes,'Curtidas')}${stat('users',p.followers,'Seguidores')}</div>
@@ -663,18 +667,18 @@ async function cpSendReport(){const reason=($('#rpm').value+($('#rpd').value.tri
  const {error}=await sb.from('reports').insert({creator:CP.id,reason});if(error){$('#rperr').textContent='Não foi possível enviar agora. Tente de novo.';return}close();toast('Denúncia enviada. Obrigado por avisar.')}
 /* quem enviou, na janela do arquivo */
 function upBox(f){const nm=f.com?(f.auname||String(f.aut||'').replace(/^@/,'')||'Criador'):'Equipe PSD Brasil',av=f.auav?pubPerfil(f.auav):'',ver=f.auver||!f.com,link=f.author_id&&f.aupub!==false;
- return `<div class="upb"><div class="upb-av"${av?` style="background-image:url('${esc(av)}')"`:''}>${av?'':initial(nm)}</div><div class="upb-t"><small>Enviado por</small><b>${esc(nm)}${ver?lu('badge','upb-v'):''}</b>${f.handle?`<span>@${esc(f.handle)}</span>`:''}</div>${link?`<a class="btn sm" href="#@${esc(f.handle||f.author_id)}" data-close>${lu('user')}Ver perfil</a>`:''}</div>`}
+ return `<div class="upb"><div class="upb-av"${av?` style="background-image:url('${esc(av)}')"`:''}>${av?'':initial(nm)}</div><div class="upb-t"><small>Enviado por</small><b>${esc(nm)}${ver?lu('badge','upb-v'):''}</b>${isTop(f.aurt,f.aurn)||f.handle?`<span>${isTop(f.aurt,f.aurn)?topTag(1):''}${f.handle?'@'+esc(f.handle):''}</span>`:''}</div>${link?`<a class="btn sm" href="#@${esc(f.handle||f.author_id)}" data-close>${lu('user')}Ver perfil</a>`:''}</div>`}
 /* criadores na busca */
 let CRQ='';
 async function findCreators(q){const box=$('#fcre');if(!box)return;q=(q||'').trim();CRQ=q;const s=q.replace(/^@/,'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim();if(s.length<2||!sb){box.innerHTML='';return}
- const {data}=await sb.from('authors').select('id,handle,name,display,avatar_path,verified').eq('pub',true).or(`name.ilike."*${s}*",handle.ilike."*${s}*"`).limit(8);
+ const {data}=await sb.from('authors').select('id,handle,name,display,avatar_path,verified,rating,ratings').eq('pub',true).or(`name.ilike."*${s}*",handle.ilike."*${s}*"`).limit(8);
  if(CRQ!==q)return;if(!data?.length){box.innerHTML='';return}
  box.innerHTML=`<div class="crs"><h3>Criadores</h3><div class="crs-l">${data.map(a=>{const n=FILES.filter(f=>f.author_id===a.id&&f.status==='publicado').length,av=pubPerfil(a.avatar_path),nm=a.name||a.display;
-  return `<a class="crs-i" href="#@${esc(a.handle||a.id)}"><span class="crs-av"${av?` style="background-image:url('${esc(av)}')"`:''}>${av?'':initial(nm)}</span><span class="crs-t"><b>${esc(nm)}${a.verified?lu('badge','upb-v'):''}</b><small>${a.handle?'@'+esc(a.handle)+' · ':''}${plural(n,'arquivo','arquivos')}</small></span></a>`}).join('')}</div></div>`}
+  return `<a class="crs-i" href="#@${esc(a.handle||a.id)}"><span class="crs-av"${av?` style="background-image:url('${esc(av)}')"`:''}>${av?'':initial(nm)}</span><span class="crs-t"><b>${esc(nm)}${a.verified?lu('badge','upb-v'):''}${isTop(a.rating,a.ratings)?topTag(1):''}</b><small>${a.handle?'@'+esc(a.handle)+' · ':''}${plural(n,'arquivo','arquivos')}</small></span></a>`}).join('')}</div></div>`}
 
 /* ===== ADMIN ===== */
 let AT='visao',AF={st:'',src:'',q:''},AU='',ADMQ=[],admBusy=false,ADMCACHE=[];
-const ADMTABS=[['visao','grid','Visão geral'],['enviar','up','Enviar PSDs'],['arquivos','folder','Arquivos'],['moderacao','users','Moderação'],['usuarios','user','Usuários']];
+const ADMTABS=[['visao','grid','Visão geral'],['enviar','up','Enviar PSDs'],['arquivos','folder','Catálogo'],['todos','grid','Todos os arquivos'],['moderacao','users','Moderação'],['usuarios','user','Usuários']];
 const kpi=(t,v,s,go)=>`<div class="kpi${go?' lk2':''}"${go?` data-at="${go}" role="button" tabindex="0"`:''}><span>${t}</span><b>${v}</b><small>${s}</small></div>`;
 const stTag=s=>s==='publicado'?'<span class="tag free">Publicado</span>':s==='em_analise'?'<span class="tag" style="background:rgba(255,210,31,.15);color:var(--ye)">Em análise</span>':'<span class="tag" style="background:rgba(255,90,90,.15);color:var(--rd)">Recusado</span>';
 async function admAuthors(rows){const ids=[...new Set(rows.map(r=>r.author_id).filter(Boolean))],m={};if(ids.length){const {data}=await sb.from('authors').select('id,display,handle').in('id',ids);(data||[]).forEach(a=>m[a.id]=a)}return m}
@@ -684,7 +688,7 @@ v.innerHTML=`<div class="wrap pg"><div class="ph"><div><span class="soonb" style
 <div class="admg"><nav class="admnav" aria-label="Painel">${ADMTABS.map(t=>`<button class="${AT===t[0]?'on':''}" data-at="${t[0]}">${ic(t[1])}<span>${t[2]}</span>${t[0]==='moderacao'?'<em id="modc" hidden></em>':''}</button>`).join('')}</nav><div id="admc"><div class="empty">Carregando…</div></div></div></div>`;
 sb.from('files').select('id',{count:'exact',head:true}).eq('status','em_analise').then(({count})=>{const e=$('#modc');if(e&&count){e.textContent=count;e.hidden=false}});
 const c=$('#admc');
-if(AT==='visao')return admVisao(c);if(AT==='enviar')return admEnviar(c);if(AT==='arquivos')return admArquivos(c);if(AT==='moderacao')return admModeracao(c);if(AT==='usuarios')return admUsuarios(c)}
+if(AT==='visao')return admVisao(c);if(AT==='enviar')return admEnviar(c);if(AT==='arquivos')return admArquivos(c);if(AT==='todos')return admTodos(c);if(AT==='moderacao')return admModeracao(c);if(AT==='usuarios')return admUsuarios(c)}
 
 async function admVisao(c){const {data:s,error}=await sb.rpc('admin_stats');
  if(error||!s){c.innerHTML='<div class="empty">Não foi possível carregar os números. Confira se a atualização 04 do banco foi aplicada.</div>';return}
@@ -766,6 +770,34 @@ async function admDel(id){const r=ADMCACHE.find(x=>x.id===id);if(!r)return;const
  if(r.bucket==='arquivos'){if(r.storage==='b2')await fapi('/delete',{bucket:'arquivos',path:r.storage_path}).catch(()=>{});else await sb.storage.from('arquivos').remove([r.storage_path])}if(r.preview_path?.startsWith('equipe/'))await sb.storage.from('previas').remove([r.preview_path]);
  ADMCACHE=ADMCACHE.filter(x=>x.id!==id);close();admDrawList();loadCatalog();toast('Arquivo excluído')}
 
+/* todos os arquivos de todos os usuários (Drives privados + arquivos do site) */
+let AA={q:'',st:''},AALL=[];
+async function admTodos(c){c.innerHTML=`<div class="admf"><div class="sb" style="flex:1;min-width:220px"><svg class="i mu"><use href="#i-search"/></svg><input id="aaq" placeholder="Buscar por arquivo, nome, e-mail ou @" value="${esc(AA.q)}" aria-label="Buscar em todos os arquivos"></div>
+ <select class="sel" id="aas" aria-label="Situação"><option value="">Tudo</option><option value="privado">Privados (só no Drive)</option><option value="publicado">Publicados</option><option value="em_analise">Em análise</option><option value="recusado">Recusados</option></select></div>
+ <div class="aasum" id="aasum"></div><div id="aal" class="adm"><div class="empty">Carregando…</div></div>`;
+ $('#aas').value=AA.st;const {data,error}=await sb.rpc('admin_all_files');
+ if(error){$('#aal').innerHTML='<div class="empty">Não foi possível carregar. Confira se a atualização 10 do banco foi aplicada.</div>';return}
+ AALL=data||[];admTodosDraw()}
+const stAll=s=>s==='privado'?'<span class="stt">Privado</span>':s==='publicado'?'<span class="stt an">Publicado</span>':s==='em_analise'?'<span class="stt rv">Em análise</span>':'<span class="stt" style="background:rgba(255,90,90,.15);color:var(--rd)">Recusado</span>';
+function admTodosDraw(){const el=$('#aal');if(!el)return;const q=norm(AA.q).trim();
+ const l=AALL.filter(r=>(!AA.st||r.status===AA.st)&&(!q||norm([r.name,r.owner_name,r.owner_email,r.owner_handle].join(' ')).includes(q)));
+ const tot=l.reduce((s,r)=>s+Number(r.size_bytes||0),0),users=new Set(l.map(r=>r.owner).filter(Boolean)).size,priv=l.filter(r=>r.status==='privado').length;
+ $('#aasum').innerHTML=`<span><b>${nf(l.length)}</b> ${l.length===1?'arquivo':'arquivos'}</span><span><b>${fsz(tot)}</b> no total</span><span><b>${nf(users)}</b> ${users===1?'usuário':'usuários'}</span><span><b>${nf(priv)}</b> ${priv===1?'privado':'privados'}</span>`;
+ el.innerHTML=l.length?l.slice(0,400).map(r=>{const k=r.kind+':'+r.id,th=r.thumb?pubUrl(r.thumb):'';
+  return `<div class="fr2"><div class="tn" ${th?`style="background-image:url('${esc(th)}')"`:''}>${th?'':esc(String(r.ext||'').slice(0,4))}</div><div><b>${esc(r.name)}</b><small>${esc(r.owner_name||'Sem nome')}${r.owner_email?' · '+esc(r.owner_email):''}${r.owner_handle?' · @'+esc(r.owner_handle):''} · ${fsz(r.size_bytes)} · ${new Date(r.created_at).toLocaleDateString('pt-BR')}${r.kind==='site'?' · enviado pelo painel':''} ${stAll(r.status)}</small></div><div class="ac"><button class="btn sm" data-aadl="${k}" aria-label="Baixar ${esc(r.name)}">${ic('dl')}</button>${r.owner?`<a class="btn sm gh" href="#@${esc(r.owner_handle||r.owner)}" aria-label="Perfil de ${esc(r.owner_name||'usuário')}">${ic('user')}</a>`:''}<button class="btn sm gh" data-aadel="${k}" aria-label="Excluir ${esc(r.name)}">${ic('trash')}</button></div></div>`}).join('')
+  +(l.length>400?'<div class="empty">Mostrando os 400 mais recentes. Use a busca para achar os outros.</div>':''):'<div class="empty">Nada encontrado.</div>'}
+const aaFind=k=>AALL.find(r=>r.kind+':'+r.id===k);
+async function aaDownload(k){const r=aaFind(k);if(!r)return;const nm=r.kind==='drive'?r.name:String(r.path).split('/').pop();
+ try{if(r.storage==='b2'){location.href=await fileLink(r.bucket,r.path,nm);return}
+  const {data,error}=await sb.storage.from(r.bucket).createSignedUrl(r.path,300,{download:nm});if(error)throw error;location.href=data.signedUrl}catch(e){toast('Não foi possível gerar o link.')}}
+function aaDelAsk(k){const r=aaFind(k);if(!r)return;modal(`<h2 style="font-size:22px;padding-right:40px">Excluir arquivo?</h2><p class="mu"><b>${esc(r.name)}</b>, de ${esc(r.owner_name||r.owner_email||'usuário')}, será apagado do armazenamento${r.file_id?' e tirado do site':''}. Não dá para desfazer.</p><div style="display:flex;gap:10px;margin-top:16px"><button class="btn" data-close>Cancelar</button><button class="btn" style="background:var(--rd);border:0;color:#fff" data-aadelok="${esc(k)}">Excluir</button></div>`,1)}
+async function aaDelete(k){const r=aaFind(k);if(!r)return;
+ try{if(r.file_id){const {error}=await sb.from('files').delete().eq('id',r.file_id);if(error)throw error}
+  if(r.storage==='b2')await fapi('/delete',{bucket:r.bucket,path:r.path});else{const {error}=await sb.storage.from(r.bucket).remove([r.path]);if(error)throw error}
+  if(r.kind==='drive'){const {error}=await sb.from('drive_items').delete().eq('id',r.id);if(error)throw error}
+  if(r.thumb)sb.storage.from('previas').remove([r.thumb]).catch(()=>{})}catch(e){toast('Não foi possível excluir agora.');return}
+ AALL=AALL.filter(x=>x!==r);close();admTodosDraw();loadCatalog();toast('Arquivo excluído')}
+
 /* usuários e planos */
 async function admUsuarios(c){c.innerHTML=`<div class="admf"><div class="sb" style="flex:1"><svg class="i mu"><use href="#i-search"/></svg><input id="auq" placeholder="Buscar por nome, e-mail ou @" value="${esc(AU)}" aria-label="Buscar usuários"></div></div><div id="aul" class="adm"><div class="empty">Carregando…</div></div><p class="hint" style="margin-top:12px">Enquanto o pagamento não é integrado, ative aqui o plano de quem pagou, com a validade certa. Ao vencer, a conta volta sozinha para o Grátis. Cada mudança fica no histórico de assinaturas.</p>`;admUsersLoad()}
 async function admUsersLoad(){const el=$('#aul');if(!el)return;const {data,error}=await sb.rpc('admin_users',{q:AU.trim()});
@@ -839,11 +871,12 @@ termos:['Termos de uso',()=>`<p>Estes termos valem para quem usa o PSD Brasil (o
 privacidade:['Política de privacidade',()=>`<p>Esta política explica quais dados o PSD Brasil coleta, para quê e quais são os seus direitos, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
 <h2>1. Dados que coletamos</h2><ul><li><b>Conta:</b> nome, e-mail, senha (guardada de forma criptografada) e o que você faz (designer, social media etc.).</li><li><b>Perfil:</b> foto, banner, @, cidade, bio e links que você decidir preencher. O perfil público pode ser visto por qualquer pessoa, a menos que você o desligue em Configurações.</li><li><b>Uso:</b> arquivos que você baixa, favorita, envia ao Drive ou publica, e o seu plano.</li><li><b>Preferências:</b> cor, tamanho do texto e outras escolhas, guardadas no seu aparelho e na sua conta.</li></ul>
 <h2>2. Para que usamos</h2><ul><li>Criar e manter sua conta e fazer o login.</li><li>Aplicar os limites do seu plano (downloads por dia, espaço do Drive).</li><li>Mostrar seus arquivos publicados e seu perfil na comunidade.</li><li>Atender pedidos de suporte e avisar sobre mudanças importantes.</li></ul><p>Não vendemos seus dados e não usamos anúncios de terceiros que rastreiam você.</p>
-<h2>3. Com quem compartilhamos</h2><p>Os dados ficam no Supabase (banco de dados e armazenamento de arquivos), com servidores nos Estados Unidos, e o site é hospedado no GitHub Pages. Esses serviços tratam os dados só para fazer o site funcionar. Também podemos informar dados quando a lei exigir.</p>
+<h2>3. Com quem compartilhamos</h2><p>Os dados da conta ficam no Supabase (banco de dados, login, fotos de perfil e prévias). Os arquivos enviados ficam no Backblaze B2 e passam pelo Cloudflare na hora do envio e do download. O site é hospedado no GitHub Pages. Esses serviços têm servidores fora do Brasil, principalmente nos Estados Unidos, e tratam os dados só para fazer o site funcionar. Também podemos informar dados quando a lei exigir.</p>
 <h2>4. No Premium Business</h2><p>O dono da equipe vê o nome, o e-mail e o histórico de downloads e de créditos de quem está na equipe dele.</p>
-<h2>5. Por quanto tempo</h2><p>Enquanto sua conta existir. Se você pedir a exclusão, apagamos a conta e os arquivos do seu Drive, guardando só o que a lei obrigar.</p>
-<h2>6. Seus direitos</h2><p>Você pode pedir a confirmação e o acesso aos seus dados, a correção, a exclusão, a portabilidade e informações sobre com quem compartilhamos. Boa parte você mesmo edita em Minha conta. Para o resto, escreva para ${mailC()}.</p>
-<h2>7. Cookies e armazenamento</h2><p>Usamos o armazenamento do navegador só para manter você conectado e lembrar suas preferências. Não usamos cookies de publicidade.</p>
+<h2>5. Acesso da equipe aos arquivos</h2><p>A equipe administradora do PSD Brasil pode acessar os arquivos enviados, inclusive os que estão só no seu Drive, exclusivamente para moderação, análise de denúncias, suporte que você pedir, segurança do site e cumprimento da lei. Esse acesso não é usado para nenhum outro fim, e os arquivos privados não são publicados nem repassados.</p>
+<h2>6. Por quanto tempo</h2><p>Enquanto sua conta existir. Se você pedir a exclusão, apagamos a conta e os arquivos do seu Drive, guardando só o que a lei obrigar.</p>
+<h2>7. Seus direitos</h2><p>Você pode pedir a confirmação e o acesso aos seus dados, a correção, a exclusão, a portabilidade e informações sobre com quem compartilhamos. Boa parte você mesmo edita em Minha conta. Para o resto, escreva para ${mailC()}.</p>
+<h2>8. Cookies e armazenamento</h2><p>Usamos o armazenamento do navegador só para manter você conectado e lembrar suas preferências. Não usamos cookies de publicidade.</p>
 <h2>8. Segurança</h2><p>O acesso aos dados é protegido por regras no banco: cada pessoa só vê o próprio Drive e os próprios dados. Mesmo assim, nenhum sistema é 100% seguro; use uma senha forte e só sua.</p>`],
 direitos:['Direitos autorais',()=>`<p>O PSD Brasil respeita os direitos de quem cria. Todo arquivo da comunidade passa por revisão antes de ser publicado, mas erros podem acontecer.</p>
 <h2>Encontrou um arquivo seu publicado sem autorização?</h2><p>Escreva para ${mailC()} com:</p><ul><li>o link ou o nome do arquivo no PSD Brasil;</li><li>a prova de que a obra é sua (arquivo original, publicação anterior, portfólio);</li><li>seu nome e um contato.</li></ul><p>Tiramos o arquivo do ar enquanto analisamos e respondemos em até 5 dias úteis. Contas que enviam conteúdo de terceiros de forma repetida são encerradas.</p>
@@ -908,6 +941,9 @@ if(t.closest('#aqgo')){admPublish();return}
 if(x=c('[data-afeat]')){admFeat(x.dataset.afeat);return}
 if(x=c('[data-aed]')){admEdit(x.dataset.aed);return}
 if(x=c('[data-adel]')){admDelAsk(x.dataset.adel);return}
+if(x=c('[data-aadl]')){aaDownload(x.dataset.aadl);return}
+if(x=c('[data-aadelok]')){aaDelete(x.dataset.aadelok);return}
+if(x=c('[data-aadel]')){aaDelAsk(x.dataset.aadel);return}
 if(x=c('[data-adelok]')){x.disabled=true;admDel(x.dataset.adelok);return}
 if(x=c('[data-ok]')){adminSet(x.dataset.ok,'publicado');return}
 if(x=c('[data-no]')){adminSet(x.dataset.no,'recusado');return}
@@ -925,6 +961,7 @@ document.addEventListener('input',e=>{const t=e.target;
 if(t.id==='crz'&&CR){CR.z=+t.value;crDraw();return}
 if(t.dataset.af){const q=ADMQ.find(y=>y.id===t.dataset.aqi);if(q&&['title','tags','desc'].includes(t.dataset.af))q[t.dataset.af]=t.value;return}
 if(t.id==='afq'){AF.q=t.value;admDrawList();return}
+if(t.id==='aaq'){AA.q=t.value;clearTimeout(window._aaT);window._aaT=setTimeout(admTodosDraw,150);return}
 if(t.id==='auq'){AU=t.value;clearTimeout(window._auT);window._auT=setTimeout(admUsersLoad,300);return}
 if(t.dataset.qf){const q=Q.find(y=>y.id===t.dataset.q);if(q&&t.dataset.qf==='title')q.title=t.value;return}
 if(t.closest('#fprof')&&PF){readPF();if(t.id==='pbio')$('#bioc').textContent=t.value.length;drawPrev()}});
@@ -937,6 +974,7 @@ if(t.id==='pcv'){const f=t.files[0];t.value='';if(!f)return;if(!/^image\/(png|jp
 if(t.id==='afin'){admAdd([...t.files]);t.value='';return}
 if(t.dataset.aqp){const q=ADMQ.find(y=>y.id===t.dataset.aqp),f=t.files[0];t.value='';if(!q||!f)return;shrink(f,900).then(b=>{if(!b)return toast('Não foi possível ler essa imagem.');q.prev=b;q.custom=true;if(q.turl)URL.revokeObjectURL(q.turl);q.turl=URL.createObjectURL(b);const el=document.querySelector(`[data-aqt="${q.id}"]`);if(el){el.style.backgroundImage=`url('${q.turl}')`;el.textContent=''}});return}
 if(t.dataset.af){const q=ADMQ.find(y=>y.id===t.dataset.aqi);if(!q)return;const f=t.dataset.af;if(f==='feat')q.feat=t.checked;else if(f==='pro')q.pro=t.value==='1';else{q[f]=t.value;if(f==='cat')q.catTouched=true;if(f==='fmt')q.fmtTouched=true}return}
+if(t.id==='aas'){AA.st=t.value;admTodosDraw();return}
 if(t.id==='afs'||t.id==='afo'){AF.st=$('#afs').value;AF.src=$('#afo').value;admArquivos($('#admc'));return}
 if(t.id==='aedf'&&ADMEDIT){const f=t.files[0];t.value='';if(!f)return;shrink(f,900).then(b=>{if(!b)return toast('Não foi possível ler essa imagem.');ADMEDIT.prev=b;$('#aedp').style.backgroundImage=`url('${URL.createObjectURL(b)}')`});return}
 if(t.id==='fban'||t.id==='fav'||t.id==='crf'){const f=t.files[0],k=t.id==='crf'?CR?.kind:t.id==='fban'?'banner':'avatar';t.value='';if(!f||!k)return;if(!/^image\/(png|jpe?g|webp)$/.test(f.type))return toast('Escolha uma imagem JPG, PNG ou WebP.');openCropper(f,k);return}
