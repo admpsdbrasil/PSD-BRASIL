@@ -4,7 +4,7 @@ window.PSDB_CONFIG = {
   supabaseUrl: "https://wrknfqalbnssyhwjqwem.supabase.co",
   supabaseAnonKey: "sb_publishable_SeQXNhK0AW9RSz9Yx4KZ8g_skUVGOXO", // chave pública (publishable)
   siteUrl: "https://admpsdbrasil.github.io/PSD-BRASIL/",
-  maxUploadBytes: 209715200, // 200 MB por arquivo
+  maxUploadBytes: 262144000, // 250 MB por arquivo (contas comuns; o admin não tem limite)
   filesApi: "https://psdb-arquivos.admpsdbrasil.workers.dev", // endereço do Worker de arquivos (Backblaze B2); vazio = usa o Supabase Storage (máx. 50 MB)
   google: false,         // true depois de ativar o login com Google no Supabase
   contato: "admpsdbrasil@gmail.com", // aparece no rodapé, nas páginas legais e ao assinar um plano
