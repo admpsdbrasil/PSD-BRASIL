@@ -3,8 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PSD Brasil</title>
-<meta name="claude:search" content="PSD Brasil é uma comunidade e banco de arquivos para designers brasileiros, com PSDs editáveis, mockups, fontes, PNGs, agentes de IA, modelos de sites e um drive para guardar e enviar arquivos. Tem versão grátis e planos Premium Lite, Pro, Plus e Business, com telas de entrar e criar conta. Visual escuro em azul-marinho com verde, amarelo e azul, no estilo de bancos de arquivos como Freepik, Envato e Designi.">
+<title>PSD Brasil — PSDs editáveis, mockups e arquivos para designers</title>
+<meta name="description" content="Comunidade de designers do Brasil: PSDs editáveis, mockups, fontes e PNGs da equipe PSD Brasil e de criadores. Crie sua conta grátis e comece a baixar.">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="PSD Brasil">
+<meta property="og:title" content="PSD Brasil — PSDs editáveis feitos para o Brasil">
+<meta property="og:description" content="PSDs editáveis, mockups, fontes e PNGs para designers brasileiros. Crie sua conta grátis.">
+<meta property="og:url" content="https://admpsdbrasil.github.io/PSD-BRASIL/">
+<meta property="og:image" content="https://admpsdbrasil.github.io/PSD-BRASIL/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -73,7 +79,7 @@ nav.mn{display:flex;gap:2px}nav.mn a{padding:8px 12px;border-radius:8px;font-wei
 <a href="#arquivos" data-r="arquivos">Arquivos</a><a href="#agentes" data-r="agentes" class="lk">Agentes<svg class="i"><use href="#i-lock"/></svg></a><a href="#sites" data-r="sites" class="lk">Sites<svg class="i"><use href="#i-lock"/></svg></a><a href="#drive" data-r="drive">Meu Drive</a><a href="#enviar" data-r="enviar">Enviar</a><a href="#planos" data-r="planos">Planos</a>
 </nav>
 <form class="sb" id="hsearch" role="search"><svg class="i mu"><use href="#i-search"/></svg><input id="hq" placeholder="Buscar PSDs, mockups, fontes…" aria-label="Buscar"><select id="hf" aria-label="Formato"><option value="">Todos</option><option>PSD</option><option>PNG</option><option>Vetor</option><option>Mockup</option><option>Fonte</option><option>Vídeo</option></select></form>
-<div class="acts" id="acts"><a class="btn gh hide-lg" href="#planos">Ver planos</a><a class="btn" href="#entrar">Entrar</a><a class="btn go hide-md" href="#cadastrar">Cadastre-se grátis</a></div>
+<div class="acts" id="acts"><a class="btn" href="#entrar">Entrar</a><a class="btn go hide-md" href="#cadastrar">Cadastre-se grátis</a></div>
 </div>
 <div class="wrap msb"><form class="sb" id="msearch" role="search"><svg class="i mu"><use href="#i-search"/></svg><input id="mq" placeholder="Buscar arquivos…" aria-label="Buscar"></form></div>
 </header>
@@ -129,10 +135,10 @@ nav.mn a.lk{color:#7f8aa0}nav.mn a.lk svg{width:13px;height:13px;margin-left:5px
 <div class="hero"><div class="wrap hg">
 <div>
 <h1><span class="chrome">PSDs editáveis</span><br>feitos para o <span class="selbox"><span>Brasil</span><i class="hd"></i><em>1080 × 1350 px</em></span></h1>
-<p class="lead">Arquivos da equipe PSD Brasil e de designers da comunidade, agentes de IA que trabalham com você e um drive para guardar tudo. Comece grátis.</p>
+<p class="lead">PSDs, mockups, fontes e PNGs da equipe PSD Brasil e de designers da comunidade, com um drive para guardar e publicar os seus. Comece grátis.</p>
 <form class="sb big" id="bigsearch" role="search"><svg class="i mu"><use href="#i-search"/></svg><input id="bq" placeholder="Flyer de culto, mockup de camiseta, Natal…" aria-label="Buscar arquivos"><button class="btn pri">Buscar</button></form>
 <div class="tags" id="trend"></div>
-<div class="hstat"><div><b>+2 milhões</b><span>de arquivos para baixar</span></div><div><b>Equipe + comunidade</b><span>arquivos novos todos os dias</span></div><div><b>Grátis</b><span>para começar</span></div></div>
+<div class="hstat"><div id="hcount"><b>PSD em camadas</b><span>pronto para o Photoshop</span></div><div><b>Equipe + comunidade</b><span>feito por designers brasileiros</span></div><div><b>Grátis</b><span>para começar</span></div></div>
 </div>
 <div class="ps" id="ps" aria-hidden="true"></div>
 </div></div>
@@ -150,6 +156,7 @@ nav.mn a.lk{color:#7f8aa0}nav.mn a.lk svg{width:13px;height:13px;margin-left:5px
 <section class="view" data-view="enviar"></section>
 <section class="view" data-view="perfil"></section>
 <section class="view" data-view="config"></section>
+<section class="view" data-view="legal"></section>
 </main>
 
 <style>
@@ -366,28 +373,80 @@ input[type=range]{flex:1;accent-color:var(--cy);height:28px}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:2px solid rgba(255,255,255,.25)}
 @media(max-width:860px){.cfg{grid-template-columns:1fr}.cfgnav{position:static;display:flex;overflow-x:auto}.cfgnav a{white-space:nowrap}.opt2{flex-direction:column;align-items:flex-start}}
 </style>
+<style>
+/* ===== revisão geral ===== */
+html{overflow-x:clip}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+main#app{flex:1 0 auto}
+footer{flex-shrink:0}
+.stripew{overflow:hidden;flex-shrink:0}.stripew .stripe{margin:0 -12px}
+.msb{padding:10px 20px}
+@media(max-width:1500px){#hf{display:none}}
+.selbox em{bottom:-1.75em}
+.hero .lead{margin-top:38px!important}
+/* senha com botão de mostrar */
+.pw{position:relative}.pw .in{padding-right:48px}.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:var(--mu);cursor:pointer;border-radius:8px;display:grid;place-items:center}.pw button:hover{color:var(--ink)}.pw button svg{width:20px;height:20px}
+.chk a{color:var(--cy);text-decoration:underline}
+.btn[disabled]{opacity:.65;cursor:progress}
+/* dicas de deslizar só no celular */
+.swh{display:none;font-size:13px;color:var(--mu);margin:0 0 4px;align-items:center;gap:6px}
+.cmp th:first-child,.cmp td:first-child{position:sticky;left:0;z-index:1;background:var(--bg)}
+.sec.alt .cmp th:first-child,.sec.alt .cmp td:first-child{background:var(--bg2)}
+@media(max-width:760px){
+ .swh{display:flex}
+ .plans{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -20px;padding:18px 20px 10px;scrollbar-width:none;overscroll-behavior-x:contain}
+ .plans::-webkit-scrollbar{display:none}
+ .plans>.pl{flex:0 0 84%;scroll-snap-align:center}
+}
+@media(max-width:600px){
+ .cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .cat div.n{padding:8px 10px}.cat strong{font-size:14px;line-height:1.25}.cat span{font-size:12px}
+ .grid{columns:2;column-gap:10px}.grid .card{margin-bottom:10px}
+ .grid .cm{padding:9px 10px 11px}.grid .cm h3{font-size:13.5px}
+ .grid .cm .tg .tag:nth-child(n+2){display:none}
+ .grid .cm .row{font-size:12px;margin-top:6px}
+ .grid .card .lic{top:7px;right:7px}.grid .card .lic .tag{font-size:11px;padding:2px 7px}
+ .fbar{flex-direction:column;align-items:flex-start;gap:14px}.fbar ul{flex-direction:column}
+}
+/* páginas legais */
+.legal{max-width:780px}.legal h1{font-size:clamp(32px,5vw,48px);font-weight:800}.legal .upd{color:var(--mu);font-size:14px;margin:8px 0 28px}
+.legal h2{font-size:22px;margin:34px 0 10px;font-stretch:105%}.legal p,.legal li{color:#cdd6e6;font-size:16px;line-height:1.7}.legal ul{padding-left:20px}
+.legal a{color:var(--cy);text-decoration:underline}
+.legal nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}.legal nav a{text-decoration:none;color:var(--ink)}.legal nav a.on{color:#0b1220}
+/* planos: selo em breve, conta e equipe */
+.sn{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.02em;padding:2px 7px;border-radius:99px;background:rgba(255,210,31,.12);color:var(--ye);border:1px solid rgba(255,210,31,.3);white-space:nowrap;vertical-align:1px}
+.pl li.soon,.pinc li.soon{color:#9aa7bf}.pl li.soon svg{background:#33415c}
+.cmp th small{display:block;font-size:12px;font-weight:600;color:var(--mu);margin-top:2px}.cmp td:first-child .sn{margin-left:4px}
+.pc-cur p b{display:inline;font-size:inherit;font-weight:700;color:#fff}.pc-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.pc-cur{padding:24px}
+.pinc{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:9px;font-size:14px}.pinc li{display:flex;gap:9px}.pinc li svg{width:17px;height:17px;flex:none;color:var(--gr);margin-top:2px}
+.tml{display:grid;gap:8px}.tm{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}.tm small{display:block;color:var(--mu);font-size:13px;overflow-wrap:anywhere}.tm .av{cursor:default}
+.tadd{display:flex;gap:8px;margin-top:14px}.tadd .in{flex:1}
+.th2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.th2 h4{margin:0 0 8px;font-size:14px;color:var(--mu)}.hr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;font-size:14px;padding:8px 0;border-bottom:1px solid var(--ln)}.hr span{color:#cdd6e6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hr time{color:var(--mu);font-size:12px}
+.ur .ac{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:760px){.pc-top,.th2{grid-template-columns:1fr}.tadd{flex-direction:column}table.cmp{font-size:13px;min-width:640px}.cmp th:first-child,.cmp td:first-child{width:128px;min-width:128px;max-width:128px;white-space:normal;line-height:1.3;padding-right:6px}.cmp td:first-child .sn{display:inline-block;margin:3px 0 0}}
+</style>
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="md" id="md" data-lenis-prevent></div></div>
 <div class="toast" id="toast" role="status"></div>
 <button class="totop" id="totop" aria-label="Voltar ao topo"><svg class="i"><use href="#i-up2"/></svg></button>
 
-<div class="stripe" aria-hidden="true"></div>
+<div class="stripew" aria-hidden="true"><div class="stripe"></div></div>
 <footer>
 <div class="wrap">
 <div class="fg">
 <div><img src="img/logo.webp" alt="PSD Brasil" width="190" height="61" style="height:60px;width:auto"><p class="mu" style="max-width:320px;font-size:15px">A comunidade de designers do Brasil: arquivos editáveis, IA e ferramentas para quem cria.</p></div>
 <div><h4>Explorar</h4><a href="#arquivos">Arquivos</a><a href="#agentes">Agentes de IA</a><a href="#sites">Sites</a><a href="#planos">Planos</a></div>
-<div><h4>Comunidade</h4><a href="#drive">Enviar arquivos</a><a href="#drive">Meu Drive</a><a href="#arquivos" data-src="comunidade">Arquivos da comunidade</a><a href="#planos">PSD Academy</a></div>
+<div><h4>Comunidade</h4><a href="#enviar">Enviar arquivos</a><a href="#drive">Meu Drive</a><a href="#arquivos" data-src="comunidade">Arquivos da comunidade</a></div>
 <div><h4>Conta</h4><a href="#entrar">Entrar</a><a href="#cadastrar">Criar conta grátis</a><a href="#conta">Minha conta</a><a href="#planos">Premium Business</a></div>
-<div><h4>Suporte</h4><a href="#inicio">Termos de uso</a><a href="#inicio">Política de privacidade</a><a href="#inicio">Direitos autorais</a><a href="https://www.instagram.com/">Instagram</a></div>
+<div id="fsup"><h4>Suporte</h4><a href="#termos">Termos de uso</a><a href="#privacidade">Política de privacidade</a><a href="#direitos">Direitos autorais</a></div>
 </div>
-<div class="fb"><span>© 2026 PSD Brasil. Todos os direitos reservados.</span><span>Feito no Brasil para designers brasileiros</span></div>
+<div class="fb"><span>© <span id="ano">2026</span> PSD Brasil. Todos os direitos reservados.</span><span>Feito no Brasil para designers brasileiros</span></div>
 </div>
 </footer>
 
-<script src="config.js?v=7"></script>
+<script src="config.js?v=9"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.28/dist/lenis.min.js"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=10"></script>
 
 </body>
 </html>
