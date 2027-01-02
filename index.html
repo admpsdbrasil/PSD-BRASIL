@@ -388,6 +388,16 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}.cm
 .pr s.old{color:var(--mu);font-size:18px;margin-right:10px;align-self:center}
 .cpn-ok{display:inline-flex;align-items:center;gap:8px;margin:4px 0 8px;padding:6px 12px;border-radius:99px;background:rgba(15,191,92,.14);color:#3ee88a;font-size:13.5px;font-weight:600}.cpn-ok svg{width:16px;height:16px}
 .cpn{margin:14px 0 4px}.cpn label{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px}.cpn-r{display:flex;gap:8px}.cpn-r .in{flex:1;text-transform:uppercase;letter-spacing:.04em}
+/* selo Criador Top */
+.toptag{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px 0 9px;border-radius:99px;background:linear-gradient(135deg,#fff3b0 0%,#ffd21f 42%,#f2a900 100%);color:#241b00;font:800 12px/1 var(--f);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;vertical-align:middle;box-shadow:0 6px 18px rgba(255,210,31,.28),inset 0 1px 0 rgba(255,255,255,.65)}
+.toptag .lu{width:15px;height:15px;stroke-width:2.4;flex:none}
+.toptag::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);transform:translateX(-130%);animation:topshine 4s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes topshine{0%,62%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@media(prefers-reduced-motion:reduce){.toptag::after{display:none}}
+.toptag.sm{height:20px;padding:0 8px 0 6px;font-size:9.5px;gap:4px;box-shadow:0 3px 10px rgba(255,210,31,.22),inset 0 1px 0 rgba(255,255,255,.6)}.toptag.sm .lu{width:12px;height:12px}
+.topi{width:15px;height:15px;color:var(--ye);vertical-align:-3px;margin-left:4px;stroke-width:2.4}
+.cp-nm{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.upb-t span .toptag{margin:3px 8px 0 0}
+.aasum{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.aasum span{padding:6px 12px;border:1px solid var(--ln);border-radius:99px;background:var(--p);color:var(--mu);font-size:13.5px}.aasum b{color:var(--ink)}
 .qcv{display:grid;gap:8px;align-content:start}.qcv .btn{font-size:12.5px;padding:0 8px;justify-content:center}.qi .tn.pk{cursor:pointer;position:relative;transition:border-color .2s,transform .2s}.qi .tn.pk:hover{border-color:var(--cy);transform:translateY(-2px)}.qi .tn span{pointer-events:none}
 .pcv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin:14px 0 4px;padding:12px;border:1px dashed var(--ln);border-radius:12px}.pcv .tn{width:96px;aspect-ratio:4/5;border-radius:10px;background:#0b111e center/cover no-repeat;display:grid;place-items:center;font:900 16px var(--f);color:var(--cy);border:1px solid var(--ln);cursor:pointer}.pcv b{display:block}.pcv .mu{display:block;font-size:13px;margin:2px 0 8px}
 .qi.ok{border-color:rgba(20,193,100,.55)}.qi.er{border-color:rgba(255,90,90,.55)}.qs{font-size:13px;margin-top:6px;color:var(--mu)}.qi.ok .qs{color:var(--gr)}.qi.er .qs{color:var(--rd)}
@@ -520,7 +530,7 @@ footer{flex-shrink:0}
 <script src="config.js?v=10"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.28/dist/lenis.min.js"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 
 </body>
 </html>
