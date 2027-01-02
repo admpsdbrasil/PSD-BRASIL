@@ -856,7 +856,7 @@ if(matchMedia('(pointer:fine)').matches){document.addEventListener('pointermove'
  document.addEventListener('pointerout',e=>{const c=e.target.closest?.('.card');if(c&&!c.contains(e.relatedTarget)){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}})}
 
 /* ===== PÁGINAS LEGAIS ===== */
-const LEGAL_UPD='31 de dezembro de 2026';
+const LEGAL_UPD='2 de janeiro de 2027';
 const mailC=()=>CFG.contato?`<a href="mailto:${esc(CFG.contato)}">${esc(CFG.contato)}</a>`:'o contato informado no site';
 const LEGAL={
 termos:['Termos de uso',()=>`<p>Estes termos valem para quem usa o PSD Brasil (o "site"), com ou sem conta. Ao criar uma conta você concorda com eles.</p>
@@ -877,7 +877,7 @@ privacidade:['Política de privacidade',()=>`<p>Esta política explica quais dad
 <h2>6. Por quanto tempo</h2><p>Enquanto sua conta existir. Se você pedir a exclusão, apagamos a conta e os arquivos do seu Drive, guardando só o que a lei obrigar.</p>
 <h2>7. Seus direitos</h2><p>Você pode pedir a confirmação e o acesso aos seus dados, a correção, a exclusão, a portabilidade e informações sobre com quem compartilhamos. Boa parte você mesmo edita em Minha conta. Para o resto, escreva para ${mailC()}.</p>
 <h2>8. Cookies e armazenamento</h2><p>Usamos o armazenamento do navegador só para manter você conectado e lembrar suas preferências. Não usamos cookies de publicidade.</p>
-<h2>8. Segurança</h2><p>O acesso aos dados é protegido por regras no banco: cada pessoa só vê o próprio Drive e os próprios dados. Mesmo assim, nenhum sistema é 100% seguro; use uma senha forte e só sua.</p>`],
+<h2>9. Segurança</h2><p>O acesso aos dados é protegido por regras no banco: cada pessoa só vê o próprio Drive e os próprios dados, e só a equipe administradora tem acesso mais amplo, nos casos do item 5. Mesmo assim, nenhum sistema é 100% seguro; use uma senha forte e só sua.</p>`],
 direitos:['Direitos autorais',()=>`<p>O PSD Brasil respeita os direitos de quem cria. Todo arquivo da comunidade passa por revisão antes de ser publicado, mas erros podem acontecer.</p>
 <h2>Encontrou um arquivo seu publicado sem autorização?</h2><p>Escreva para ${mailC()} com:</p><ul><li>o link ou o nome do arquivo no PSD Brasil;</li><li>a prova de que a obra é sua (arquivo original, publicação anterior, portfólio);</li><li>seu nome e um contato.</li></ul><p>Tiramos o arquivo do ar enquanto analisamos e respondemos em até 5 dias úteis. Contas que enviam conteúdo de terceiros de forma repetida são encerradas.</p>
 <h2>Arquivos da equipe PSD Brasil</h2><p>Os arquivos marcados como "Equipe PSD Brasil" são criados pela equipe do site. A licença de uso está nos <a href="#termos">Termos de uso</a>.</p>`]};
