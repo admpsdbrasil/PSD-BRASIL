@@ -81,7 +81,7 @@ const CFG = window.PSDB_CONFIG || {};
 const sb = (CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase) ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
 const SITE = CFG.siteUrl || (location.origin + location.pathname);
 const MAXUP = CFG.maxUploadBytes || 52428800;
-let FILES = DEMO.slice(), REAL = false;
+let FILES = [], REAL = true;
 const S = { user: null, usage: null, drive: [], favs: [], got: [], pending: null };
 try { S.pending = sessionStorage.getItem('psdb.pending'); } catch (e) {}
 const setPending = v => { S.pending = v; try { v ? sessionStorage.setItem('psdb.pending', v) : sessionStorage.removeItem('psdb.pending'); } catch (e) {} };
@@ -136,12 +136,14 @@ async function loadPlans(){if(!sb)return;const {data,error}=await sb.from('plans
  const map=r=>({id:r.id,n:r.name,d:r.tagline||'',p:money(r.price_cents),dia:money(Math.ceil(r.price_cents/30)),dl:r.daily_downloads,ia:r.ai_credits,gb:Math.round(r.drive_bytes/1073741824),mx:mxs(r.max_file_bytes),mxb:Math.round(r.max_file_bytes/1048576),pop:r.popular?1:0,or:r.id==='business'?1:0,seats:r.team_seats||1,lim:{...(LIMDEF[r.id]||{}),...(r.limits||{})},f:(r.features||[]).map(x=>({t:x.t,soon:!!x.soon}))});
  const g=data.find(r=>r.id==='gratis');if(g)Object.assign(FREE,map(g));PLANS.splice(0,PLANS.length,...data.filter(r=>r.id!=='gratis').map(map))}
 async function loadCatalog(){if(!sb)return;
- const {data,error}=await sb.from('files').select('*').eq('status','publicado').order('featured',{ascending:false}).order('downloads',{ascending:false}).limit(1000);
- if(error||!data)return;
- if(!data.length){FILES=DEMO.slice();REAL=false;return}
+ const me=(await sb.auth.getSession()).data.session?.user?.id;
+ const {data:all,error}=await sb.from('files').select('*').order('featured',{ascending:false}).order('created_at',{ascending:false}).limit(1000);
+ if(error||!all)return;
+ const data=all.filter(r=>r.status==='publicado'||(me&&r.author_id===me&&r.status==='em_analise'));
  const ids=[...new Set(data.map(r=>r.author_id).filter(Boolean))],au={};
  if(ids.length){const {data:a}=await sb.from('authors').select('id,display,handle').in('id',ids);(a||[]).forEach(x=>au[x.id]=x)}
- FILES=data.map(r=>fromDb(r,au));REAL=true}
+ FILES=data.map(r=>fromDb(r,au));REAL=true;CATREADY=true}
+let CATREADY=false;
 async function loadUser(session){
  if(!session){Object.assign(S,{user:null,usage:null,drive:[],favs:[],got:[]});return}
  const id=session.user.id;
@@ -164,9 +166,9 @@ const inner=[`<i class="gl"></i><small>${s}</small><b>${B}</b>${f.fmt?`<em>${f.f
 `<b>Aa</b><small>${B}</small><code>ABCDEFG abcdefg 0123</code>`][f.lay];
 return `<div class="th l${f.lay}" style="${st}">${inner}</div>`}
 const autor=f=>f.com?(f.handle?`<a class="au" href="#@${esc(f.handle)}" data-close>@${esc(f.handle)}</a>`:esc(f.aut)):'<span class="vf">✔</span> Equipe PSD Brasil';
-const lic=f=>f.pro?`<span class="tag pro">${ic('crown')}Premium</span>`:`<span class="tag free">Grátis</span>`;
+const lic=f=>f.status==='em_analise'?`<span class="tag rev">Em análise · só você vê</span>`:f.pro?`<span class="tag pro">${ic('crown')}Premium</span>`:`<span class="tag free">Grátis</span>`;
 function card(f){return `<article class="card" data-id="${esc(f.id)}" tabindex="0"><div style="position:relative"><span class="lic">${lic(f)}</span>${th(f)}</div><div class="cm"><h3>${esc(f.t)}</h3><div class="tg">${f.feat?'<span class="tag" style="background:rgba(255,210,31,.15);color:var(--ye)">★ Destaque</span>':''}<span class="tag fmt">${esc(f.fmt)}</span><span class="tag fmt">${esc(f.cat)}</span></div><div class="row"><span>${autor(f)}</span><span>${ic('dl')} ${nf(f.dl)}</span></div></div></article>`}
-const demoNote=()=>REAL?'':'<p class="demo">Arquivos de exemplo: os arquivos reais aparecem aqui assim que a equipe publicar.</p>';
+const demoNote=()=>'';
 
 /* ===== HEADER ===== */
 const pubPerfil=p=>p&&sb?sb.storage.from('perfis').getPublicUrl(p).data.publicUrl:'';
@@ -192,16 +194,18 @@ if(psT)return;
 psT=setInterval(()=>{const art=$('#psart');if(reduced()||!art||!$('[data-view=inicio]').classList.contains('on')||document.hidden)return;art.classList.add('out');
  setTimeout(()=>{const L=psList();psI=(psI+1)%L.length;const d=L[psI];art.innerHTML=th(d.f,'4/5')+'<i class="sl"></i>';$('#pstab').textContent=`${d.file} @ 66,7% (RGB/8)`;$('#psly').innerHTML=psLayers(d);art.classList.remove('out')},450)},3800)}
 function renderHome(){
-const hc=$('#hcount');if(hc)hc.innerHTML=REAL?`<b>${nf(FILES.length)} arquivo${FILES.length>1?'s':''}</b><span>prontos para editar</span>`:'<b>PSD em camadas</b><span>pronto para o Photoshop</span>';
+const hc=$('#hcount');if(hc)hc.innerHTML=FILES.length?`<b>${nf(FILES.length)} arquivo${FILES.length>1?'s':''}</b><span>prontos para editar</span>`:'<b>PSD em camadas</b><span>pronto para o Photoshop</span>';
 $('#trend').innerHTML=TREND.map(t=>`<a href="#arquivos" data-q="${t}">${t}</a>`).join('');
 renderPS();
-const feat=FILES.slice(0,12),news=(REAL?[...FILES].sort((a,b)=>a.date-b.date):DEMO).slice(0,14),rep2=news.length<6?[...news,...news,...news]:news;
+const feat=FILES.slice(0,12),news=[...FILES].sort((a,b)=>a.date-b.date).slice(0,14);
+const emptyF=`<div class="empty">${CATREADY?`Ainda não há arquivos publicados. <a class="lnk" href="#enviar">Envie o primeiro</a>.`:'Carregando arquivos…'}</div>`;
+const newsBox=!news.length?`<div class="wrap">${emptyF}</div>`:news.length<6?`<div class="wrap"><div class="grid">${news.map(card).join('')}</div></div>`:`<div class="mq" aria-label="Arquivos mais recentes"><div class="mq-t">${[...news,...news].map(card).join('')}</div></div>`;
 $('#home').innerHTML=`
 <div class="sec" style="padding:56px 0 8px"><div class="wrap"><div class="sh"><div><h2>Acabaram de chegar</h2><p>Os PSDs mais novos do PSD Brasil, direto para você editar.</p></div><a class="btn" href="#arquivos" data-sortnew>Ver novidades ${ic('arrow')}</a></div></div>
-<div class="mq" aria-label="Arquivos mais recentes"><div class="mq-t">${[...rep2,...rep2].map(card).join('')}</div></div></div>
+${newsBox}</div>
 <div class="sec"><div class="wrap"><div class="sh"><div><h2>Categorias</h2><p>Do flyer de culto ao mockup de embalagem: encontre o arquivo certo e edite no Photoshop.</p></div><a class="btn" href="#arquivos">Ver todos os arquivos ${ic('arrow')}</a></div>
-<div class="cats">${CATS.map(c=>{const n=REAL?FILES.filter(f=>f.cat===c[0]).length:0;return `<a class="cat" href="#arquivos" data-cat="${esc(c[0])}">${th({big:CATW[c[0]]||c[0].split(' ')[0],sub:'',cat:c[0],fmt:'',pal:c[2],lay:c[3]===4?0:c[3],ra:''},'16/10')}<div class="n"><strong>${esc(c[0])}</strong><span>${REAL?nf(n)+' arquivos':'Em breve'}</span></div></a>`}).join('')}</div></div></div>
-<div class="sec alt"><div class="wrap"><div class="sh"><div><h2>Em destaque</h2><p>Os arquivos mais baixados da equipe e da comunidade.</p></div><div class="chips" id="hchips">${['Todos','Grátis','Premium','Comunidade'].map((c,i)=>`<button class="chip${i?'':' on'}" data-hf="${i}">${c}</button>`).join('')}</div></div>${demoNote()}<div class="grid" id="hgrid">${feat.map(card).join('')}</div><div style="text-align:center;margin-top:10px"><a class="btn pri" href="#arquivos">Explorar todos os arquivos</a></div></div></div>
+<div class="cats">${CATS.map(c=>{const n=FILES.filter(f=>f.cat===c[0]).length;return `<a class="cat" href="#arquivos" data-cat="${esc(c[0])}">${th({big:CATW[c[0]]||c[0].split(' ')[0],sub:'',cat:c[0],fmt:'',pal:c[2],lay:c[3]===4?0:c[3],ra:''},'16/10')}<div class="n"><strong>${esc(c[0])}</strong><span>${n?nf(n)+' arquivo'+(n>1?'s':''):'Nenhum ainda'}</span></div></a>`}).join('')}</div></div></div>
+<div class="sec alt"><div class="wrap"><div class="sh"><div><h2>Em destaque</h2><p>Os arquivos mais baixados da equipe e da comunidade.</p></div><div class="chips" id="hchips">${['Todos','Grátis','Premium','Comunidade'].map((c,i)=>`<button class="chip${i?'':' on'}" data-hf="${i}">${c}</button>`).join('')}</div></div>${demoNote()}<div class="grid" id="hgrid">${feat.length?feat.map(card).join(''):emptyF}</div><div style="text-align:center;margin-top:10px"><a class="btn pri" href="#arquivos">Explorar todos os arquivos</a></div></div></div>
 <div class="sec"><div class="wrap"><div class="sh"><div><h2>Envie seus PSDs para a comunidade</h2><p>Guarde seus arquivos no Drive e publique os melhores para outros designers baixarem.</p></div><a class="btn go" href="#enviar">${ic('up')}Enviar arquivos</a></div>
 <div class="steps"><div class="st">${ic('up')}<h3>Envie para o seu Drive</h3><p>Arraste PSDs, PNGs, fontes e mockups. Seus arquivos ficam organizados e privados.</p></div><div class="st">${ic('users')}<h3>Publique na comunidade</h3><p>Escolha título, categoria e se o arquivo é grátis ou Premium. A equipe revisa antes de publicar.</p></div><div class="st">${ic('user')}<h3>Mostre seu perfil</h3><p>Foto, banner, bio e seus links de contato numa página com todos os arquivos que você publicou.</p></div></div></div></div>
 <div class="sec alt"><div class="wrap band2"><div><span class="soonb">${ic('lock')}Em breve</span><h2 style="margin-top:14px">Agentes de IA e modelos de sites</h2><p class="mu" style="font-size:17px">Estamos preparando agentes que escrevem legendas, organizam briefings e criam paletas, e modelos de sites prontos para editar e entregar ao cliente.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn" href="#agentes">Agentes de IA</a><a class="btn" href="#sites">Modelos de sites</a></div></div><div class="bf" style="border-radius:16px;padding-bottom:10px"><div class="dots"><i></i><i></i><i></i></div>${siteThumb(SITES[2])}</div></div></div>
@@ -237,12 +241,16 @@ v.innerHTML=`<div class="wrap"><div class="cg"><aside class="side" id="side">
 <button class="btn sm" id="fclr">Limpar filtros</button></aside>
 <div><div class="tb"><div><h1 style="font-size:30px;font-weight:900;font-stretch:115%">${F.q?`Resultados para “${esc(F.q)}”`:F.cat?esc(F.cat):'Todos os arquivos'}</h1><div class="mu" style="font-size:14px" id="fcount"></div></div><div style="display:flex;gap:8px"><button class="btn fbtn" id="fbtn">Filtros</button><select class="sel" id="fsort" aria-label="Ordenar"><option value="pop">Mais baixados</option><option value="new">Mais recentes</option><option value="az">A–Z</option></select></div></div>
 
-${demoNote()}<div class="grid" id="fgrid"></div></div></div></div>`;
+${demoNote()}<div class="grid" id="fgrid"></div><div id="fdrv"></div></div></div></div>`;
 $('#fsort').value=F.sort;drawGrid()}
-function drawGrid(){const l=filtered();$('#fcount').textContent=nf(l.length)+' arquivos';$('#fgrid').innerHTML=l.length?l.map(card).join(''):`<div class="empty">Nenhum arquivo encontrado. Tente outra busca ou limpe os filtros.</div>`}
+function drawGrid(){const l=filtered(),q=F.q.trim().toLowerCase();
+ const dr=q&&U()?S.drive.filter(d=>!d.file_id&&d.name.toLowerCase().includes(q)):[];
+ $('#fcount').textContent=nf(l.length)+' arquivo'+(l.length===1?'':'s')+(dr.length?` · ${dr.length} no seu Drive`:'');
+ $('#fgrid').innerHTML=(l.length?l.map(card).join(''):`<div class="empty">${!CATREADY?'Carregando arquivos…':FILES.length?'Nenhum arquivo encontrado. Tente outra busca ou limpe os filtros.':`Ainda não há arquivos publicados. <a class="lnk" href="#enviar">Envie o primeiro</a>.`}</div>`);
+ const fd=$('#fdrv');if(fd)fd.innerHTML=dr.length?`<div class="drs"><h3>No seu Drive <small>privado, só você vê</small></h3><div class="fl2">${dr.map(driveRow).join('')}</div></div>`:''}
 
 /* ===== DETALHE + DOWNLOAD ===== */
-function openFile(id){const f=FILES.find(x=>x.id===id)||DEMO.find(x=>x.id===id);if(!f)return;const u=U(),p=u&&planOf(u.plan),fav=S.favs.includes(id),lim=S.usage?.daily_downloads??p?.dl;
+function openFile(id){const f=FILES.find(x=>x.id===id);if(!f)return;const u=U(),p=u&&planOf(u.plan),fav=S.favs.includes(id),lim=S.usage?.daily_downloads??p?.dl;
 let act,note='';
 if(!u){act=`<a class="btn go w100" href="#cadastrar" data-close>Cadastre-se grátis para baixar</a>`;note=`<div class="lim">Já tem conta? <a class="lnk" href="#entrar" data-close>Entrar</a></div>`}
 else if(f.demo){act=`<button class="btn w100" disabled>Arquivo de exemplo</button>`;note=`<div class="note">Este cartão é só um exemplo. Os arquivos reais aparecem no catálogo assim que forem publicados.</div>`}
@@ -261,7 +269,6 @@ async function doDownload(id){const f=FILES.find(x=>x.id===id);const b=$('[data-
  if(!S.got.includes(id)){S.got.unshift(id);if(f)f.dl++}
  location.href=link;toast('Download iniciado');openFile(id)}
 async function toggleFav(id){if(!U()){close();location.hash='entrar';return}
- if(id.startsWith('a')&&DEMO.some(x=>x.id===id)){toast('Arquivos de exemplo não podem ser salvos.');return}
  const on=S.favs.includes(id);
  const {error}=on?await sb.from('favorites').delete().eq('file_id',id).eq('user_id',U().id):await sb.from('favorites').insert({file_id:id});
  if(error){toast('Não foi possível salvar agora.');return}
@@ -298,6 +305,24 @@ function siteThumb(s){const p=PAL[s.pal];return `<div class="sp" style="backgrou
 function renderSites(){lockPage('sites','Modelos de sites','Portfólio, site de igreja, landing page de evento, link na bio, cardápio digital e página de vendas, prontos para editar e entregar ao cliente.',SITES.map(s=>s.n))}
 
 /* ===== DRIVE ===== */
+function pubState(f){if(!f.file_id)return ['Privado',''];const c=FILES.find(x=>x.id===f.file_id);return c?.status==='publicado'?['Publicado no site',' an']:['Em análise',' rv']}
+function driveRow(f){const [st,cl]=pubState(f);return `<div class="fr2"><div class="tn" ${f.th?`style="background-image:url('${esc(f.th)}')"`:''}>${f.th?'':esc(f.ext||'')}</div><div><b>${esc(f.name)}</b><small>${fsz(f.size_bytes)} · ${new Date(f.created_at).toLocaleDateString('pt-BR')}<span class="stt${cl}">${st}</span></small></div><div class="ac"><button class="btn sm" data-edt="${f.id}">${ic('edit')}Editar</button><button class="btn sm" data-get="${f.id}" aria-label="Baixar ${esc(f.name)}">${ic('dl')}</button>${f.file_id?'':`<button class="btn sm" data-pub="${f.id}">${ic('users')}Publicar</button>`}<button class="btn sm gh" data-del="${f.id}" aria-label="Excluir ${esc(f.name)}">${ic('trash')}</button></div></div>`}
+let ECV=null;
+function editForm(id){const f=S.drive.find(x=>x.id===id);if(!f)return;ECV=null;const c=f.file_id?FILES.find(x=>x.id===f.file_id):null,base=f.name.replace(/\.[^.]+$/,''),sel=(arr,cur)=>arr.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('');
+modal(`<h2 style="font-size:24px;padding-right:40px">Editar arquivo</h2><form id="edtf" data-id="${f.id}"><div class="pcv"><label class="tn" id="ecvp" for="ecv" ${f.th?`style="background-image:url('${esc(f.th)}')"`:''}>${f.th?'':esc(f.ext||'?')}</label><div><b>Foto de capa</b><span class="mu">${f.file_id?'Também muda a capa no site.':'Aparece no seu Drive e na comunidade, se publicar.'}</span><label class="btn sm" for="ecv">${ic('img')}${f.th?'Trocar capa':'Escolher foto'}</label><input type="file" id="ecv" accept="image/png,image/jpeg,image/webp" hidden></div></div>
+<div class="fl"><label for="en">Nome do arquivo</label><input class="in" id="en" maxlength="140" value="${esc(base)}"><small class="mu">A extensão .${esc((f.ext||'').toLowerCase())} é mantida.</small></div>
+${c?`<div class="fl"><label for="et">Título no site</label><input class="in" id="et" maxlength="140" value="${esc(c.t)}"></div><div class="fx2"><div class="fl"><label for="ec">Categoria</label><select class="in" id="ec">${sel(CATS.map(x=>x[0]),c.cat)}</select></div><div class="fl"><label for="ef">Formato</label><select class="in" id="ef">${sel(FMTS,c.fmt)}</select></div></div><div class="fl"><label for="el">Licença</label><select class="in" id="el"><option value="0"${c.pro?'':' selected'}>Grátis para todos</option><option value="1"${c.pro?' selected':''}>Só para assinantes Premium</option></select></div>`:''}
+<div class="err" id="eerr" role="alert"></div><button class="btn go w100" id="esv">Salvar alterações</button></form>`,1)}
+async function doEdit(id){const f=S.drive.find(x=>x.id===id);if(!f)return;const er=$('#eerr'),bt=$('#esv');er.textContent='';
+ const nm=$('#en').value.trim().replace(/[\\/]+/g,'-');if(nm.length<1){er.textContent='Dê um nome ao arquivo.';return}
+ const ext=f.ext?'.'+f.ext.toLowerCase():'',name=(nm.toLowerCase().endsWith(ext)?nm:nm+ext).slice(0,160);
+ bt.disabled=true;bt.textContent='Salvando…';const fail=m=>{er.textContent=m;bt.disabled=false;bt.textContent='Salvar alterações'};
+ let tp=null;if(ECV){tp=`${U().id}/${uid()}.jpg`;const {error}=await sb.storage.from('previas').upload(tp,ECV,{contentType:'image/jpeg'});if(error)return fail('Não foi possível enviar a foto de capa. Tente de novo.')}
+ const up={name};if(tp)up.thumb_path=tp;
+ const {error:e1}=await sb.from('drive_items').update(up).eq('id',f.id);if(e1)return fail('Não foi possível salvar agora. Tente de novo.');
+ if(f.file_id&&$('#et')){const {error:e2}=await sb.rpc('edit_my_file',{p_id:f.file_id,p_title:$('#et').value.trim(),p_category:$('#ec').value,p_format:$('#ef').value,p_premium:$('#el').value==='1',p_preview:tp||''});if(e2)return fail('O Drive foi salvo, mas não deu para atualizar o site. Tente de novo.')}
+ const old=f.thumb_path;f.name=name;if(tp){f.thumb_path=tp;f.th=pubUrl(tp);if(old)sb.storage.from('previas').remove([old])}
+ ECV=null;close();await loadCatalog();renderDrive();toast('Arquivo atualizado')}
 let DT='up';
 function renderDrive(){const v=$('[data-view=drive]'),u=U();
 if(!u){v.innerHTML=`<div class="wrap pg"><div class="gate">${ic('lock')}<h2>Meu Drive</h2><p>Entre ou crie sua conta grátis para guardar arquivos, enviar PSDs para a comunidade e ver seus downloads.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><a class="btn go" href="#cadastrar">Criar conta grátis</a><a class="btn" href="#entrar">Entrar</a></div></div></div>`;return}
@@ -307,7 +332,7 @@ v.innerHTML=`<div class="wrap pg"><div class="ph"><div><h1>Meu Drive</h1><p>Olá
 <div class="qt"><div class="qc"><span>Espaço usado</span><b>${fsz(used)} <small class="mu" style="font-size:15px">de ${fsz(cap)}</small></b><div class="bar"><i style="width:${Math.min(100,used/cap*100).toFixed(1)}%"></i></div></div><div class="qc"><span>Downloads hoje</span><b>${dlUsed()} <small class="mu" style="font-size:15px">de ${us.daily_downloads}</small></b><div class="bar"><i style="width:${Math.min(100,dlUsed()/us.daily_downloads*100)}%"></i></div></div><div class="qc"><span>Créditos de IA</span><b>${nf(u.credits)} <small class="mu" style="font-size:15px">de ${nf(us.ai_credits)}</small></b><div class="bar"><i style="width:${Math.min(100,u.credits/us.ai_credits*100)}%"></i></div></div></div>
 <div class="dz" id="dz" style="display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;flex-wrap:wrap;padding:22px 24px"><div><b style="margin:0 0 4px">Enviar novos arquivos</b><span class="mu">Arraste aqui ou abra a página de envio · até ${fsz(maxf)} por arquivo</span></div><a class="btn pri" href="#enviar">${ic('up')}Enviar arquivos</a></div>
 <div class="tabs" role="tablist">${[['up','Meus uploads',S.drive.length],['dl','Baixados',S.got.length],['fav','Favoritos',S.favs.length]].map(t=>`<button role="tab" class="${DT===t[0]?'on':''}" data-dt="${t[0]}">${t[1]} (${t[2]})</button>`).join('')}</div>
-${DT==='up'?`<div class="fl2">${list.length?list.map(f=>`<div class="fr2"><div class="tn" ${f.th?`style="background-image:url('${esc(f.th)}')"`:''}>${f.th?'':esc(f.ext||'')}</div><div><b>${esc(f.name)}</b><small>${fsz(f.size_bytes)} · ${new Date(f.created_at).toLocaleDateString('pt-BR')}<span class="stt${f.file_id?' an':''}">${f.file_id?'Enviado para a comunidade':'Privado'}</span></small></div><div class="ac"><button class="btn sm" data-get="${f.id}" aria-label="Baixar ${esc(f.name)}">${ic('dl')}</button>${f.file_id?'':`<button class="btn sm" data-pub="${f.id}">${ic('users')}Publicar</button>`}<button class="btn sm gh" data-del="${f.id}" aria-label="Excluir ${esc(f.name)}">${ic('trash')}</button></div></div>`).join(''):`<div class="empty">Nenhum arquivo ainda. Envie seu primeiro PSD acima.</div>`}</div>`
+${DT==='up'?`<div class="fl2">${list.length?list.map(driveRow).join(''):`<div class="empty">Nenhum arquivo ainda. Envie seu primeiro PSD acima.</div>`}</div>`
 :list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty">${DT==='dl'?'Você ainda não baixou arquivos.':'Você ainda não salvou favoritos.'} <a class="lnk" href="#arquivos">Explorar arquivos</a></div>`}</div>`;
 const dz=$('#dz');['dragenter','dragover'].forEach(x=>dz.addEventListener(x,e=>{e.preventDefault();dz.classList.add('hv')}));['dragleave','drop'].forEach(x=>dz.addEventListener(x,e=>{e.preventDefault();dz.classList.remove('hv')}));dz.addEventListener('drop',e=>addQueue(e.dataTransfer.files))}
 async function shrink(blob,w=320){try{const b=await createImageBitmap(blob),h=Math.round(b.height*w/b.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(b,0,0,w,h);return await new Promise(r=>c.toBlob(r,'image/jpeg',.8))}catch(e){return null}}
@@ -322,9 +347,9 @@ async function doPublish(id){const it=S.drive.find(x=>x.id===id);if(!it)return;i
  const title=$('#pt').value.trim();if(title.length<2){$('#perr').textContent='Dê um título ao arquivo.';return}
  if(PCV){const tp=`${U().id}/${uid()}.jpg`;const {error:ue}=await sb.storage.from('previas').upload(tp,PCV,{contentType:'image/jpeg'});if(ue){$('#perr').textContent='Não foi possível enviar a foto de capa. Tente de novo.';return}
   const old=it.thumb_path;await sb.from('drive_items').update({thumb_path:tp}).eq('id',it.id);it.thumb_path=tp;it.th=pubUrl(tp);if(old)sb.storage.from('previas').remove([old]);PCV=null}
- const {data:fr,error}=await sb.from('files').insert({title,category:$('#pc').value,format:$('#pf').value,is_premium:$('#pl').value==='1',source:'comunidade',author_id:U().id,status:'em_analise',bucket:'drive',storage_path:it.storage_path,preview_path:it.thumb_path,size_bytes:it.size_bytes,storage:it.storage||'supabase'}).select('id').single();
+ const adm=!!U().is_admin,{data:fr,error}=await sb.from('files').insert({title,category:$('#pc').value,format:$('#pf').value,is_premium:$('#pl').value==='1',source:adm?'equipe':'comunidade',author_id:U().id,status:adm?'publicado':'em_analise',bucket:'drive',storage_path:it.storage_path,preview_path:it.thumb_path,size_bytes:it.size_bytes,storage:it.storage||'supabase'}).select('id').single();
  if(error){$('#perr').textContent='Não foi possível enviar agora. Tente de novo.';return}
- await sb.from('drive_items').update({file_id:fr.id}).eq('id',it.id);it.file_id=fr.id;close();renderDrive();toast('Enviado para revisão da equipe')}
+ await sb.from('drive_items').update({file_id:fr.id}).eq('id',it.id);it.file_id=fr.id;close();await loadCatalog();renderDrive();toast(adm?'Publicado no site':'Enviado para revisão da equipe')}
 function confirmDel(id){const f=S.drive.find(x=>x.id===id);if(!f)return;modal(`<h2 style="font-size:22px;padding-right:40px">Excluir arquivo?</h2><p class="mu">${esc(f.name)} será apagado do seu Drive${f.file_id?' e removido da comunidade':''}. Não dá para desfazer.</p><div style="display:flex;gap:10px;margin-top:16px"><button class="btn" data-close>Cancelar</button><button class="btn" style="background:var(--rd);border:0;color:#fff" data-dodel="${f.id}">Excluir</button></div>`,1)}
 async function doDelete(id){const f=S.drive.find(x=>x.id===id);if(!f)return;
  if(f.file_id)await sb.from('files').delete().eq('id',f.file_id);
@@ -332,14 +357,14 @@ async function doDelete(id){const f=S.drive.find(x=>x.id===id);if(!f)return;
  else{const {error}=await sb.storage.from('drive').remove([f.storage_path]);if(error){toast('Não foi possível excluir agora.');return}}
  if(f.thumb_path)await sb.storage.from('previas').remove([f.thumb_path]);
  await sb.from('drive_items').delete().eq('id',id);
- S.drive=S.drive.filter(x=>x.id!==id);if(S.usage)S.usage.drive_used=Math.max(0,S.usage.drive_used-f.size_bytes);close();renderDrive();toast('Arquivo excluído')}
+ S.drive=S.drive.filter(x=>x.id!==id);if(S.usage)S.usage.drive_used=Math.max(0,S.usage.drive_used-f.size_bytes);close();if(f.file_id)await loadCatalog();renderDrive();toast('Arquivo excluído')}
 
 /* ===== ENVIAR ===== */
 const Q=[];let upBusy=false;
 const FMTS=['PSD','PNG','Vetor','Mockup','Fonte','Vídeo'];
 const usageOr=()=>S.usage||{drive_used:0,drive_bytes:1073741824,daily_downloads:3,ai_credits:20,max_file_bytes:104857600};
 function addQueue(fs){for(const f of fs){const ext=(f.name.split('.').pop()||'').toUpperCase().slice(0,5);
- const q={id:uid(),file:f,ext,title:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim().slice(0,140),cat:CATS[0][0],fmt:FMT_EXT[ext]||'PSD',pro:false,pub:false,st:'pronto',pct:0,msg:''};
+ const q={id:uid(),file:f,ext,title:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim().slice(0,140),cat:CATS[0][0],fmt:FMT_EXT[ext]||'PSD',pro:false,pub:true,st:'pronto',pct:0,msg:''};
  Q.push(q);makeThumb(f,720).then(b=>{if(!b||q.custom)return;q.thumb=b;q.turl=URL.createObjectURL(b);qCover(q)})}
  if(location.hash==='#enviar')renderEnviar();else location.hash='enviar'}
 function qItem(q,maxf){const big=q.file.size>maxf,dis=q.st!=='pronto'?'disabled':'',sel=(arr,cur)=>arr.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('');
@@ -391,10 +416,10 @@ for(const q of Q){if(q.st!=='pronto'||q.file.size>maxf)continue;
  const {data:row,error:e2}=await sb.from('drive_items').insert({name:q.file.name,size_bytes:q.file.size,ext:q.ext,storage_path:path,thumb_path:thumb,storage:st}).select().single();
  if(e2){setQ(q,'erro','Enviado, mas não registrado. Tente de novo.');continue}
  let msg='Salvo no seu Drive';
- if(q.pub){const {data:fr,error:e3}=await sb.from('files').insert({title:q.title.trim(),category:q.cat,format:q.fmt,is_premium:q.pro,source:'comunidade',author_id:u.id,status:'em_analise',bucket:'drive',storage_path:path,preview_path:thumb,size_bytes:q.file.size,storage:st}).select('id').single();
-  if(!e3){await sb.from('drive_items').update({file_id:fr.id}).eq('id',row.id);row.file_id=fr.id;msg='Salvo no seu Drive · enviado para revisão da comunidade'}else msg='Salvo no seu Drive · não deu para enviar à comunidade agora'}
+ if(q.pub){const adm=!!u.is_admin,{data:fr,error:e3}=await sb.from('files').insert({title:q.title.trim(),category:q.cat,format:q.fmt,is_premium:q.pro,source:adm?'equipe':'comunidade',author_id:u.id,status:adm?'publicado':'em_analise',bucket:'drive',storage_path:path,preview_path:thumb,size_bytes:q.file.size,storage:st}).select('id').single();
+  if(!e3){await sb.from('drive_items').update({file_id:fr.id}).eq('id',row.id);row.file_id=fr.id;msg=adm?'Salvo no seu Drive · publicado no site':'Salvo no seu Drive · aparece no site depois da revisão (você já vê com o selo "Em análise")'}else msg='Salvo no seu Drive · não deu para publicar agora'}
  S.drive.unshift({...row,th:pubUrl(thumb)});us.drive_used+=q.file.size;q.pct=1;setQ(q,'ok',msg);ok++}
-upBusy=false;renderEnviar();if(ok)toast(`${ok} arquivo${ok>1?'s':''} enviado${ok>1?'s':''}`)}
+upBusy=false;if(ok)await loadCatalog();renderEnviar();if(ok)toast(`${ok} arquivo${ok>1?'s':''} enviado${ok>1?'s':''}`)}
 
 /* ===== CONTA ===== */
 const lkBase=b=>v=>{v=v.trim();if(/^https?:\/\//i.test(v))return v.replace(/^http:/i,'https:');if(/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(v))return 'https://'+v;return b?b+v.replace(/^@/,''):''};
@@ -720,6 +745,7 @@ if(x=c('[data-fav]')){toggleFav(x.dataset.fav);return}
 if(x=c('[data-dt]')){DT=x.dataset.dt;renderDrive();return}
 if(x=c('[data-get]')){getDrive(x.dataset.get);return}
 if(x=c('[data-pub]')){pubForm(x.dataset.pub);return}
+if(x=c('[data-edt]')){editForm(x.dataset.edt);return}
 if(x=c('[data-del]')){confirmDel(x.dataset.del);return}
 if(x=c('[data-dodel]')){x.disabled=true;doDelete(x.dataset.dodel);return}
 if(x=c('[data-ct]')){if(CT==='perfil'&&$('#fprof'))readPF();CT=x.dataset.ct;renderConta();return}
@@ -764,6 +790,7 @@ document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.qf){const q=Q.find(y=>y.id===t.dataset.q);if(!q)return;const f=t.dataset.qf;if(f==='pub'){q.pub=t.checked;t.closest('.qi').classList.toggle('pb',q.pub);qCover(q)}else if(f==='pro')q.pro=t.value==='1';else q[f]=t.value;return}
 if(t.id==='fin2'){addQueue([...t.files]);t.value='';return}
 if(t.dataset.qcv){const q=Q.find(y=>y.id===t.dataset.qcv),f=t.files[0];t.value='';if(!q||!f)return;if(!/^image\/(png|jpe?g|webp)$/.test(f.type))return toast('Escolha uma imagem JPG, PNG ou WebP.');shrink(f,900).then(b=>{if(!b)return toast('Não foi possível ler essa imagem.');q.thumb=b;q.custom=true;if(q.turl)URL.revokeObjectURL(q.turl);q.turl=URL.createObjectURL(b);qCover(q)});return}
+if(t.id==='ecv'){const f=t.files[0];t.value='';if(!f)return;if(!/^image\/(png|jpe?g|webp)$/.test(f.type))return toast('Escolha uma imagem JPG, PNG ou WebP.');shrink(f,900).then(b=>{if(!b)return toast('Não foi possível ler essa imagem.');ECV=b;const el=$('#ecvp');if(el){el.style.backgroundImage=`url('${URL.createObjectURL(b)}')`;el.textContent=''}});return}
 if(t.id==='pcv'){const f=t.files[0];t.value='';if(!f)return;if(!/^image\/(png|jpe?g|webp)$/.test(f.type))return toast('Escolha uma imagem JPG, PNG ou WebP.');shrink(f,900).then(b=>{if(!b)return toast('Não foi possível ler essa imagem.');PCV=b;const el=$('#pcvp');if(el){el.style.backgroundImage=`url('${URL.createObjectURL(b)}')`;el.textContent=''}});return}
 if(t.id==='afin'){admAdd([...t.files]);t.value='';return}
 if(t.dataset.aqp){const q=ADMQ.find(y=>y.id===t.dataset.aqp),f=t.files[0];t.value='';if(!q||!f)return;shrink(f,900).then(b=>{if(!b)return toast('Não foi possível ler essa imagem.');q.prev=b;q.custom=true;if(q.turl)URL.revokeObjectURL(q.turl);q.turl=URL.createObjectURL(b);const el=document.querySelector(`[data-aqt="${q.id}"]`);if(el){el.style.backgroundImage=`url('${q.turl}')`;el.textContent=''}});return}
@@ -778,6 +805,7 @@ if(t.dataset.fmt){F.fmt=$$('#side [data-fmt]:checked').map(i=>i.dataset.fmt)}els
 document.addEventListener('submit',async e=>{const t=e.target;e.preventDefault();
 if(t.id==='bigsearch'){goSearch($('#bq').value,'');return}
 if(t.id==='pubf'){doPublish(t.dataset.id);return}
+if(t.id==='edtf'){doEdit(t.dataset.id);return}
 if(t.id==='faed'){admSaveEdit();return}
 if(t.id==='fuplan'){admSetPlan();return}
 if(t.id==='ftadd'){teamAdd();return}
@@ -801,6 +829,7 @@ sb.auth.onAuthStateChange((ev,session)=>{setTimeout(async()=>{
  if(ev==='PASSWORD_RECOVERY')newPassModal();
  if(ev==='TOKEN_REFRESHED')return;
  await loadUser(session);
+ if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='INITIAL_SESSION')await loadCatalog();
  renderActs();
  if(ev==='SIGNED_IN'&&!first){const p=S.pending;setPending(null);if(p&&p!=='gratis'){location.hash='planos';setTimeout(()=>choosePlan(p),80);return}if(/^#(entrar|cadastrar)$/.test(location.hash)||!location.hash){toast(`Olá, ${(U()?.name||'').split(' ')[0]}! Você está conectado.`);location.hash=U()?.is_admin?'admin':'inicio';return}}
  if(ev==='SIGNED_OUT'){S.favs=[];PF=null}
